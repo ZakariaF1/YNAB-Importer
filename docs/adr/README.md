@@ -1,0 +1,44 @@
+# Architecture Decision Records (ADRs)
+
+ADRs capture **significant, durable** choices for this repository so future work does not re-litigate locked direction.
+
+## When to write an ADR
+
+Write an ADR when a decision:
+
+- Changes product boundaries, trust model, tenancy, stack, hosting, or monetization shape
+- Would be expensive to reverse (data model, cloud vendor, auth approach)
+- Resolves an explicit open question in the [ARD](../ard.md) or Project plan
+- Sets a default others must follow (e.g. “no bank credentials”)
+
+Skip an ADR for routine implementation details, bug fixes, or choices that belong only in code comments.
+
+## Status values
+
+| Status | Meaning |
+| --- | --- |
+| **Proposed** | Recommended or directional; numbers or details may still change |
+| **Accepted** | Locked for v1 (or named phase); change requires a superseding ADR |
+| **Superseded** | Replaced by a newer ADR (link it) |
+| **Deprecated** | No longer in force; kept for history |
+
+Do **not** mark TBD quantities as Accepted. Record the decision *direction* as Accepted and leave exact figures Proposed until freeze.
+
+## Index
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-statement-upload-not-bank-automation.md) | Statement upload, not bank automation | Accepted |
+| [0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md) | .NET + Semantic Kernel + Azure AI Foundry | Accepted |
+| [0003](0003-azure-only-hosting.md) | Azure-only hosting | Accepted |
+| [0004](0004-logical-multi-tenancy.md) | Logical multi-tenancy (shared DB) | Accepted |
+| [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard monthly caps | Accepted (cap N Proposed) |
+| [0006](0006-categories-via-ynab-payee-defaults.md) | Categories via YNAB payee defaults | Accepted |
+| [0007](0007-pricing-trial-and-stripe-phasing.md) | Trial → paid personal; Stripe in v1.1 | Accepted direction; price/quota figures Proposed |
+
+## How to add one
+
+1. Copy the next `NNNN` number (four digits).
+2. Use kebab-case filename: `NNNN-short-title.md`.
+3. Include **Status**, **Context**, **Decision**, **Consequences**.
+4. Link from this index and from the [ARD](../ard.md) where relevant.

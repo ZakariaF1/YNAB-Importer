@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" role="img" aria-labelledby="title desc">
+  <title id="title">C4 Context — YNAB Statement Importer</title>
+  <desc id="desc">User uploads statements to the importer; the system talks to YNAB API and Azure AI Foundry; bank export stays on the user side.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7f8fa; }
+      .person { fill: #08427b; stroke: #052e56; stroke-width: 2; }
+      .system { fill: #1168bd; stroke: #0b4884; stroke-width: 2; }
+      .external { fill: #999999; stroke: #6b6b6b; stroke-width: 2; }
+      .label { fill: #ffffff; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; text-anchor: middle; }
+      .sub { fill: #e8eef5; font-family: "Segoe UI", system-ui, sans-serif; font-size: 11px; text-anchor: middle; }
+      .caption { fill: #333333; font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; text-anchor: middle; }
+      .title { fill: #111111; font-family: "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 600; }
+      .edge { stroke: #444444; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .edgelabel { fill: #333333; font-family: "Segoe UI", system-ui, sans-serif; font-size: 11px; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="920" height="520" rx="8"/>
+  <text class="title" x="24" y="36">C4 Context — YNAB Statement Importer (target)</text>
+
+  <!-- Person -->
+  <g transform="translate(60,200)">
+    <circle class="person" cx="40" cy="18" r="14"/>
+    <path class="person" d="M40 36 v34 M18 50 h44 M26 90 l14-20 14 20" fill="none"/>
+    <text class="caption" x="40" y="120">YNAB user</text>
+    <text class="caption" x="40" y="138" style="font-size:10px">Exports statement;</text>
+    <text class="caption" x="40" y="152" style="font-size:10px">reviews suggestions</text>
+  </g>
+
+  <!-- System -->
+  <g transform="translate(320,190)">
+    <rect class="system" width="240" height="110" rx="6"/>
+    <text class="label" x="120" y="40">YNAB Statement Importer</text>
+    <text class="sub" x="120" y="62">Upload → match/suggest</text>
+    <text class="sub" x="120" y="80">payees → import</text>
+  </g>
+
+  <!-- Externals -->
+  <g transform="translate(60,40)">
+    <rect class="external" width="160" height="70" rx="6"/>
+    <text class="label" x="80" y="30">Bank (user-side)</text>
+    <text class="sub" x="80" y="50">Export only; no login</text>
+  </g>
+
+  <g transform="translate(680,60)">
+    <rect class="external" width="180" height="70" rx="6"/>
+    <text class="label" x="90" y="30">Identity provider</text>
+    <text class="sub" x="90" y="50">Sign-in (TBD)</text>
+  </g>
+
+  <g transform="translate(680,190)">
+    <rect class="external" width="180" height="70" rx="6"/>
+    <text class="label" x="90" y="30">YNAB API</text>
+    <text class="sub" x="90" y="50">OAuth + transactions</text>
+  </g>
+
+  <g transform="translate(680,340)">
+    <rect class="external" width="180" height="70" rx="6"/>
+    <text class="label" x="90" y="30">Azure AI Foundry</text>
+    <text class="sub" x="90" y="50">Payee suggest models</text>
+  </g>
+
+  <!-- Edges -->
+  <path class="edge" d="M140 110 L140 190"/>
+  <text class="edgelabel" x="200" y="150">exports outside app</text>
+
+  <path class="edge" d="M160 250 L320 245"/>
+  <text class="edgelabel" x="240" y="235">uploads / confirms</text>
+
+  <path class="edge" d="M560 220 L680 95"/>
+  <text class="edgelabel" x="600" y="130">AuthN</text>
+
+  <path class="edge" d="M560 245 L680 225"/>
+  <text class="edgelabel" x="620" y="215">OAuth + API</text>
+
+  <path class="edge" d="M560 280 L680 370"/>
+  <text class="edgelabel" x="600" y="340">suggest (capped)</text>
+</svg>

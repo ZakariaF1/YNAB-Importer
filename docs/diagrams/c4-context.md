@@ -9,8 +9,8 @@ C4Context
 
     System_Ext(bank, "Bank (user-side)", "User exports XLS/CSV; no login by our system")
     System_Ext(ynab, "YNAB API", "Budgets, accounts, payees, transactions via OAuth")
-    System_Ext(foundry, "Azure AI Foundry", "Hosted models for payee suggest")
-    System_Ext(idp, "Identity provider", "Sign-in (provider TBD)")
+    System_Ext(foundry, "Azure AI Foundry", "gpt-4o-mini for payee suggest")
+    System_Ext(idp, "Entra External ID", "Sign-in / AuthN")
 
     Rel(user, bank, "Exports statement outside the app")
     Rel(user, importer, "Uploads statement; confirms suggestions")

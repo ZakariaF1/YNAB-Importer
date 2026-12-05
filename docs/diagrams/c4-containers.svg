@@ -1,114 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="title desc">
   <title id="title">C4 Containers — YNAB Statement Importer</title>
-  <desc id="desc">Web UI and .NET API with shared Postgres, blob storage, Key Vault; external YNAB, Foundry, and identity provider.</desc>
+  <desc id="desc">Angular SPA and .NET + Semantic Kernel API with shared Postgres, blob storage, Key Vault; external YNAB, Azure AI Foundry (gpt-4o-mini), and Entra External ID.</desc>
   <defs>
-    <style>
-      .bg { fill: #f7f8fa; }
-      .boundary { fill: #ffffff; stroke: #1168bd; stroke-width: 2; stroke-dasharray: 6 4; }
-      .container { fill: #1168bd; stroke: #0b4884; stroke-width: 2; }
-      .db { fill: #438dd5; stroke: #2e6295; stroke-width: 2; }
-      .external { fill: #999999; stroke: #6b6b6b; stroke-width: 2; }
-      .person { fill: #08427b; }
-      .label { fill: #ffffff; font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; text-anchor: middle; }
-      .sub { fill: #e8eef5; font-family: "Segoe UI", system-ui, sans-serif; font-size: 10px; text-anchor: middle; }
-      .caption { fill: #333333; font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; text-anchor: middle; }
-      .title { fill: #111111; font-family: "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 600; }
-      .boundlabel { fill: #1168bd; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; font-weight: 600; }
-      .edge { stroke: #444444; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
-      .edgelabel { fill: #333333; font-family: "Segoe UI", system-ui, sans-serif; font-size: 10px; text-anchor: middle; }
-    </style>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/>
     </marker>
   </defs>
-  <rect class="bg" width="1000" height="620" rx="8"/>
-  <text class="title" x="24" y="36">C4 Containers — YNAB Statement Importer (target)</text>
+
+  <rect width="1000" height="620" rx="8" fill="#f7f8fa"/>
+  <text x="24" y="36" fill="#111111" font-family="Segoe UI, system-ui, sans-serif" font-size="18" font-weight="600">C4 Containers — YNAB Statement Importer (target)</text>
 
   <!-- Person -->
   <g transform="translate(40,260)">
-    <circle class="person" cx="36" cy="16" r="12"/>
+    <circle cx="36" cy="16" r="12" fill="#08427b" stroke="#052e56" stroke-width="2"/>
     <path d="M36 32 v30 M18 44 h36 M24 80 l12-18 12 18" fill="none" stroke="#08427b" stroke-width="2"/>
-    <text class="caption" x="36" y="108">YNAB user</text>
+    <text x="36" y="108" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">YNAB user</text>
   </g>
 
   <!-- System boundary -->
-  <rect class="boundary" x="160" y="70" width="520" height="500" rx="10"/>
-  <text class="boundlabel" x="176" y="94">YNAB Statement Importer</text>
+  <rect x="160" y="70" width="520" height="500" rx="10" fill="#ffffff" stroke="#1168bd" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="176" y="94" fill="#1168bd" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600">YNAB Statement Importer</text>
 
   <!-- Web UI -->
   <g transform="translate(220,130)">
-    <rect class="container" width="160" height="72" rx="6"/>
-    <text class="label" x="80" y="28">Web UI</text>
-    <text class="sub" x="80" y="48">Browser · review/upload</text>
+    <rect width="160" height="72" rx="6" fill="#1168bd" stroke="#0b4884" stroke-width="2"/>
+    <text x="80" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Web UI</text>
+    <text x="80" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Angular SPA · upload/review</text>
   </g>
 
   <!-- API -->
   <g transform="translate(440,130)">
-    <rect class="container" width="180" height="72" rx="6"/>
-    <text class="label" x="90" y="28">API / App host</text>
-    <text class="sub" x="90" y="48">.NET + Semantic Kernel</text>
+    <rect width="180" height="72" rx="6" fill="#1168bd" stroke="#0b4884" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">API / App host</text>
+    <text x="90" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">.NET + Semantic Kernel</text>
   </g>
 
   <!-- Postgres -->
   <g transform="translate(220,280)">
-    <rect class="db" width="160" height="72" rx="6"/>
-    <text class="label" x="80" y="28">Postgres</text>
-    <text class="sub" x="80" y="48">Shared · tenant-scoped</text>
+    <rect width="160" height="72" rx="6" fill="#438dd5" stroke="#2e6295" stroke-width="2"/>
+    <text x="80" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Postgres</text>
+    <text x="80" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Shared · tenant-scoped</text>
   </g>
 
   <!-- Blob -->
   <g transform="translate(440,280)">
-    <rect class="db" width="180" height="72" rx="6"/>
-    <text class="label" x="90" y="28">Object storage</text>
-    <text class="sub" x="90" y="48">Statements · short TTL</text>
+    <rect width="180" height="72" rx="6" fill="#438dd5" stroke="#2e6295" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Object storage</text>
+    <text x="90" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Statements · short TTL</text>
   </g>
 
   <!-- Key Vault -->
   <g transform="translate(330,430)">
-    <rect class="db" width="180" height="72" rx="6"/>
-    <text class="label" x="90" y="28">Key Vault</text>
-    <text class="sub" x="90" y="48">Secrets / tokens</text>
+    <rect width="180" height="72" rx="6" fill="#438dd5" stroke="#2e6295" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Key Vault</text>
+    <text x="90" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Secrets / tokens</text>
   </g>
 
   <!-- Externals -->
   <g transform="translate(760,100)">
-    <rect class="external" width="180" height="64" rx="6"/>
-    <text class="label" x="90" y="28">Identity provider</text>
-    <text class="sub" x="90" y="46">Sign-in (TBD)</text>
+    <rect width="180" height="64" rx="6" fill="#999999" stroke="#6b6b6b" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Entra External ID</text>
+    <text x="90" y="46" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Sign-in / AuthN</text>
   </g>
   <g transform="translate(760,250)">
-    <rect class="external" width="180" height="64" rx="6"/>
-    <text class="label" x="90" y="28">YNAB API</text>
-    <text class="sub" x="90" y="46">OAuth + import</text>
+    <rect width="180" height="64" rx="6" fill="#999999" stroke="#6b6b6b" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">YNAB API</text>
+    <text x="90" y="46" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">OAuth + import</text>
   </g>
   <g transform="translate(760,400)">
-    <rect class="external" width="180" height="64" rx="6"/>
-    <text class="label" x="90" y="28">Azure AI Foundry</text>
-    <text class="sub" x="90" y="46">Payee suggest</text>
+    <rect width="180" height="64" rx="6" fill="#999999" stroke="#6b6b6b" stroke-width="2"/>
+    <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">Azure AI Foundry</text>
+    <text x="90" y="46" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">Payee suggest · gpt-4o-mini</text>
   </g>
 
   <!-- Edges -->
-  <path class="edge" d="M100 280 L220 166"/>
-  <text class="edgelabel" x="140" y="210">HTTPS</text>
+  <path d="M100 280 L220 166" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="140" y="210" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">HTTPS</text>
 
-  <path class="edge" d="M380 166 L440 166"/>
-  <text class="edgelabel" x="410" y="158">JSON API</text>
+  <path d="M380 166 L440 166" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="410" y="158" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">JSON API</text>
 
-  <path class="edge" d="M500 202 L300 280"/>
-  <text class="edgelabel" x="360" y="250">SQL</text>
+  <path d="M500 202 L300 280" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="360" y="250" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">SQL</text>
 
-  <path class="edge" d="M530 202 L530 280"/>
-  <text class="edgelabel" x="560" y="250">blobs</text>
+  <path d="M530 202 L530 280" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="560" y="250" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">blobs</text>
 
-  <path class="edge" d="M530 352 L420 430"/>
-  <text class="edgelabel" x="500" y="400">secrets</text>
+  <path d="M530 352 L420 430" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="500" y="400" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">secrets</text>
 
-  <path class="edge" d="M620 150 L760 132"/>
-  <text class="edgelabel" x="690" y="120">AuthN</text>
+  <path d="M620 150 L760 132" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="690" y="120" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">AuthN</text>
 
-  <path class="edge" d="M620 180 L760 282"/>
-  <text class="edgelabel" x="700" y="220">OAuth/API</text>
+  <path d="M620 180 L760 282" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="700" y="220" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">OAuth/API</text>
 
-  <path class="edge" d="M620 200 L760 432"/>
-  <text class="edgelabel" x="700" y="330">suggest</text>
+  <path d="M620 200 L760 432" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="700" y="330" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">suggest</text>
 </svg>

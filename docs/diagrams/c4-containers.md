@@ -7,16 +7,16 @@ C4Container
     Person(user, "YNAB user")
 
     System_Boundary(app, "YNAB Statement Importer") {
-        Container(web, "Web UI", "Browser", "Upload, preview, review, commit")
-        Container(api, "API / App host", ".NET + SK", "Auth, jobs, quotas, SK payee agent")
+        Container(web, "Web UI", "Angular SPA", "Upload, preview, review, commit")
+        Container(api, "API / App host", ".NET + Semantic Kernel", "Auth, jobs, quotas, SK payee agent")
         ContainerDb(db, "Postgres", "Shared DB", "Users, jobs, drafts, rules, AI meters")
         Container(blob, "Object storage", "Azure Blob", "Statement files (short TTL)")
         Container(kv, "Key Vault", "Azure", "Secrets / token encryption")
     }
 
-    System_Ext(ynab, "YNAB API")
-    System_Ext(foundry, "Azure AI Foundry")
-    System_Ext(idp, "Identity provider")
+    System_Ext(ynab, "YNAB API", "OAuth + import")
+    System_Ext(foundry, "Azure AI Foundry", "Payee suggest · gpt-4o-mini")
+    System_Ext(idp, "Entra External ID", "Sign-in / AuthN")
 
     Rel(user, web, "HTTPS")
     Rel(web, api, "HTTPS / JSON")

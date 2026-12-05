@@ -39,7 +39,17 @@ Public web app: **upload a bank statement → match/suggest payees against the u
 
 Stack and hosting: **.NET + Semantic Kernel + Azure AI Foundry**, Azure-only ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md)).
 
-See diagrams: [C4 Context](diagrams/c4-context.svg) · [C4 Containers](diagrams/c4-containers.svg) · [Mermaid sources](diagrams/README.md).
+### Diagrams
+
+![C4 Context — YNAB Statement Importer](diagrams/c4-context.svg)
+
+*System context: user uploads statements; Entra External ID, YNAB OAuth, Azure AI Foundry (gpt-4o-mini); no bank login.*
+
+![C4 Containers — YNAB Statement Importer](diagrams/c4-containers.svg)
+
+*Containers: Angular SPA, .NET + Semantic Kernel API, Postgres, blob storage, Key Vault.*
+
+Sources: [C4 Context SVG](diagrams/c4-context.svg) · [C4 Containers SVG](diagrams/c4-containers.svg) · [Mermaid sources](diagrams/README.md).
 
 ## Individual Components Roles and Responsibilities
 

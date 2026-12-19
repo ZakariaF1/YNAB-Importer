@@ -9,6 +9,6 @@ SVGs are **GitHub-safe**: presentation attributes are inlined on each element (n
 | C4 Context | [c4-context.svg](c4-context.svg) | [c4-context.md](c4-context.md) |
 | C4 Containers | [c4-containers.svg](c4-containers.svg) | [c4-containers.md](c4-containers.md) |
 | Sequence — import preview and confirm | [sequence-import-review.svg](sequence-import-review.svg) | [sequence-import-review.md](sequence-import-review.md) |
-| Sequence — paid merchant web search | [sequence-merchant-web-search.svg](sequence-merchant-web-search.svg) | [sequence-merchant-web-search.md](sequence-merchant-web-search.md) |
+| Sequence — merchant web search | [sequence-merchant-web-search.svg](sequence-merchant-web-search.svg) | [sequence-merchant-web-search.md](sequence-merchant-web-search.md) |
 
 Deployment diagram will be added when a real deploy exists (per engineering charter).

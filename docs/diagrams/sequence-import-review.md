@@ -1,6 +1,6 @@
 # Sequence — import preview and confirm
 
-Free path: upload → parse → matcher → preview unmatched merchants → multi-select or default-off Luna auto-suggest (no web) → human confirm → YNAB commit.
+Import path: upload → parse → matcher → preview unmatched merchants → multi-select and choose no-web Luna or web search, or enable default-off Luna auto-suggest after the warning → human confirm → YNAB commit. Web search is the other sequence.
 
 ```mermaid
 sequenceDiagram
@@ -19,20 +19,21 @@ sequenceDiagram
     API-->>UI: Preview matched and unmatched rows
     alt Luna auto-suggest toggle on (default off)
         User->>UI: Enable Luna auto-suggest
+        UI-->>User: Warn: no web, spends Luna quota, up to 50 or remaining monthly
         UI->>API: Request Luna for unmatched merchants
-    else User multi-selects unmatched merchants
+    else User multi-selects unmatched merchants and chooses Luna
         User->>UI: Select merchants and request Luna suggest
         UI->>API: POST selected merchants
     end
-    API->>DB: Check monthly and per-import Luna quota
+    API->>DB: Check monthly 250 and per-import 50 Luna quota
     alt Quota remains
         loop Each unique unmatched merchant in quota
             API->>Foundry: Suggest payee (no web tool)
             Foundry-->>API: Payee from user list
         end
-        API->>DB: Count 1 per unique merchant
-    else Quota exhausted
-        API-->>UI: Cap reached; manual map only
+        API->>DB: Count 1 per unique merchant on Luna meter
+    else Luna quota exhausted
+        API-->>UI: Luna cap reached; web search if credits remain, or manual map
     end
     API-->>UI: Preview with Luna suggestions
     User->>UI: Map leftovers / accept / edit / skip

@@ -17,6 +17,13 @@ v1 (and the public product positioning) is a **statement → YNAB importer**:
 
 Bank adapters mean **file format parsers**, not bank credential connectors.
 
+## Alternatives
+
+| Option | Why it was considered | Why it lost or won |
+| --- | --- | --- |
+| **A. Port the private agent’s Playwright bank login** | The domain already works there: login, scheduled export, parse, import. | Rejected. A public app cannot store stranger bank credentials, complete 2FA, or run headed browsers for many users. That trust model is unacceptable for security, compliance, and support. |
+| **B. Statement upload + file parsers** | Users already export from the bank. Parse, match, and import stay deterministic and auditable. | **Chosen.** Bridges the YNAB gap without bank credentials. Users must obtain an export; UX and docs explain that step. |
+
 ## Consequences
 
 - ~70% of private-agent domain logic (parse, map, dedupe, import) remains relevant; credential/scraping paths stay out.

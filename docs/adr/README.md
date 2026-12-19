@@ -41,5 +41,6 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 
 1. Copy the next `NNNN` number (four digits).
 2. Use kebab-case filename: `NNNN-short-title.md`.
-3. Include **Status**, **Context**, **Decision**, **Consequences**.
-4. Link from this index and from the [ARD](../ard.md) where relevant.
+3. Include **Status**, **Context**, **Decision**, **Alternatives**, **Consequences**.
+4. In **Alternatives**, list the options that were actually considered, why each lost, and why the chosen option won. Do not reopen an Accepted decision in that section.
+5. Link from this index and from the [ARD](../ard.md) where relevant.

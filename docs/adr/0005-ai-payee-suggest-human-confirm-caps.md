@@ -18,6 +18,16 @@ Bank memos rarely match YNAB payees. AI can suggest payees for unknowns, but aut
 7. Meter each Foundry/SK suggest call with `user_id`, tokens, latency, outcome, and whether web search ran; failed provider errors should not consume quota (or refund on failure).
 8. Count **1** against the free Luna cap when a no-web suggest call runs for an unknown payee (a batch can consume multiple). Paid web search is a separate credit meter, per unique merchant.
 
+## Alternatives
+
+| Option | Why it was considered | Why it lost or won |
+| --- | --- | --- |
+| **A. No AI: matcher + manual map only** | Safest and cheapest. Users can research merchants themselves and teach the matcher. | Rejected as the only free AI surface. The user locked limited raw Luna suggests on free, without the web tool. Manual map remains available. |
+| **B. AI-first matching before rules/fuzzy** | Could “just ask the model” for every row. | Rejected. Exact/fuzzy/rule match is free and auditable. AI is for leftovers only. |
+| **C. Auto-commit high-confidence AI suggestions to YNAB** | Faster import, less review UI. | Rejected for v1. Writing model output into a budget without confirm is unsafe. Optional auto-approve, if ever added, stays default off. |
+| **D. Unbounded Foundry calls, recover cost in the subscription** | Simpler quotas. | Rejected. One large import can burn a month of margin. Caps, max unknowns per import, and refunds on provider failure are required. |
+| **E. Rules first, Luna suggest-only, human confirm, hard caps** | Keeps AI as enrichment, not the pipeline. | **Chosen.** Review UI is required. Free Luna has no web tool. Paid web search is a separate entitlement in ADR 0008. Exact *N* stays Proposed. |
+
 ## Consequences
 
 - Review UI is required for AI rows (accept / edit / skip) and for manual maps.

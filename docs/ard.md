@@ -42,7 +42,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
 7. Per-user learned keyword→payee rules only after explicit accept; Proposed monthly Luna cap **50 unique merchants**; paid web-search credits per unique merchant.
 
-Stack and hosting: **.NET + Microsoft Agent Framework + Azure AI Foundry gpt-6-luna**, Azure-only ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
+Stack and hosting: **.NET + Microsoft Agent Framework in the ASP.NET API + Azure AI Foundry gpt-6-luna**, Azure-only. Foundry hosts the model. The API owns agent instructions and tools ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
 
 ### Diagrams
 
@@ -69,7 +69,7 @@ Sources: [diagrams README](diagrams/README.md).
 | Component | Role |
 | --- | --- |
 | **Web UI** | Upload, preview/review table, merchant multi-select, default-off Luna auto-suggest toggle, manual map, accept/edit/skip, paid merchant report, dry-run vs commit, job history. Thin presentation. |
-| **API / application host** | Auth sessions, YNAB OAuth client, import jobs, Luna and web-search quotas, orchestration. Composition root for ports/adapters. |
+| **API / application host** | Auth sessions, YNAB OAuth client, import jobs, Luna and web-search quotas, orchestration. Runs the Agent Framework payee agent: instructions and tools live in this code. Composition root for ports/adapters. |
 | **Ingestion / parse workers** | Validate uploads; safe parse of XLS/CSV into `TransactionDraft`; no AI. |
 | **Enrichment (rules + Agent Framework)** | Rule/fuzzy match first; no-web Luna suggest for selected or auto-suggested leftovers, within monthly and per-import caps; paid web-search report; tools (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). |
 | **Import service** | Idempotent YNAB writes, flags, dry-run vs commit, job status. |
@@ -77,9 +77,9 @@ Sources: [diagrams README](diagrams/README.md).
 | **Postgres (shared)** | Users, connections, jobs, drafts, rules, and the Luna / web-search meter tables that enforce quotas — keyed by `user_id` / `tenant_id`. |
 | **Object storage** | Statement blobs; short retention. |
 | **Key Vault** | Secrets and encrypted YNAB token material. |
-| **Azure AI Foundry** | `gpt-6-luna` hosting; paid `web_search` (Web IQ). |
+| **Azure AI Foundry** | Hosts the `gpt-6-luna` deployment and paid `web_search` (Web IQ). Does not host the production agent loop. |
 | **YNAB API** | User-authorized budget/account/payee/transaction operations. |
-| **App Insights / logging** | Job traces, redacted AI call logs, and security events. Quota and cost truth stay in Postgres. |
+| **Azure Application Insights / logging** | Stores job traces, redacted AI call logs, and security events. Foundry Observability reads this same resource. Quota and cost truth stay in Postgres. |
 
 Bounded contexts (logical): Identity & connections · Ingestion · Enrichment · Import · Learning · Observability.
 
@@ -93,7 +93,7 @@ Bounded contexts (logical): Identity & connections · Ingestion · Enrichment ·
 | Data | Shared Postgres (or interim cheap SKU); pick one — avoid over-buy |
 | Files | Azure Blob (or equivalent object storage) |
 | Secrets | Key Vault |
-| AI | Azure AI Foundry `gpt-6-luna` (paid beyond trial credits) — Luna quota on free; web-search credits on paid |
+| AI | Deploy Foundry `gpt-6-luna` (paid beyond trial credits). Agent instructions and tools run in the ASP.NET API. Luna quota on free; web-search credits on paid |
 | Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription; budget alerts |
 | Billing product | Allowlist/waitlist in v1; Stripe Checkout + portal in v1.1 |
 
@@ -105,12 +105,12 @@ Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap
 | --- | --- |
 | **YNAB API** | OAuth, payees, transactions, budgets/accounts |
 | **Azure AI Foundry** | `gpt-6-luna` for payee suggest; `web_search` for paid merchant reports |
-| **Microsoft Agent Framework** | Custom tools, agent orchestration, grounding hooks |
+| **Microsoft Agent Framework** | .NET library inside the ASP.NET API: instructions, custom tools, grounding hooks |
 | **Entra External ID** | Sign-in / AuthN |
 | **Postgres** | Multi-tenant application data |
 | **Azure Blob / storage** | Statement files |
 | **Key Vault** | Secrets / token encryption keys |
-| **App Insights** | Job traces, redacted AI logs, security events |
+| **Azure Application Insights** | Trace store. Foundry Observability and Azure Monitor read it |
 | **Stripe** (v1.1) | Subscriptions, free→paid entitlements, optional web-search top-ups |
 
 ## Data Flows/APIs
@@ -179,7 +179,7 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 
 ### Logging and meters
 
-Postgres is the source of truth for Luna caps, web-search credits, refunds, and FinOps. App Insights is for traces and support. A missing telemetry event must not change a quota.
+Postgres is the source of truth for Luna caps, web-search credits, refunds, and FinOps. Azure Application Insights stores traces. Foundry Observability is a viewer of that Application Insights resource. The Foundry playground is for spike and test chats. A production user call appears in Foundry Traces only after the ASP.NET API exports Agent Framework telemetry to the Application Insights resource connected to the Foundry project. A missing telemetry event must not change a quota. Agent host alternatives are in [ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md).
 
 Each AI run record keeps `user_id`, `import_job_id`, `ai_run_id`, Foundry response id, model, tokens, latency, outcome, estimated cost, and whether the web tool was enabled. A paid web-search run also stores `tool_usage.web_search.num_requests`. The customer credit stays one unique merchant. The request count is the Azure bill.
 
@@ -189,7 +189,7 @@ Record these events: quota warn near 80%, hard block, credit consume, refund, Co
 
 Never write statement contents, full memos, YNAB tokens, OAuth codes, raw prompts, payee lists, or full web-search payloads to logs. Log a merchant key or hash, redacted-query length, citation count, and outcome.
 
-Production logging stays structured info. The charter debug flag stays off unless an operator turns it on for a short window.
+Production logging stays structured info. The charter debug flag stays off unless an operator turns it on for a short window. Agent Framework content recording stays off in production, so prompts, tool arguments, and model output stay out of traces.
 
 App Insights retention stays short, matching [ADR 0003](adr/0003-azure-only-hosting.md). `ai_runs` and monthly counters stay long enough for a quota dispute. Exact retention days stay **Proposed**. Account delete removes or anonymizes meters and logs.
 
@@ -202,7 +202,7 @@ A full logging ADR waits for the threat-model detail pass.
 - CI: build + test + static analysis once code exists (charter).
 - Meter every AI call in Postgres with `user_id`, tokens, web-tool flag, `num_requests` when web search ran, and estimated cost.
 - Quotas enforced server-side from those Postgres meters (soft warn ~80%, hard block 100%).
-- App Insights traces carry the correlation ids above and none of the forbidden log fields.
+- Application Insights traces carry the correlation ids above and none of the forbidden log fields. The spike confirms those traces are visible in Foundry Observability.
 
 ## COGS
 

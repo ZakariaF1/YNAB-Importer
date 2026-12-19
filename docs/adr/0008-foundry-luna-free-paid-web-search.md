@@ -21,6 +21,19 @@ The free product is the Romanian-bank → YNAB bridge. Users may start with zero
 
 This ADR amends the model named in ADR 0002 and the AI surface in [ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md). Commercial phasing is in [ADR 0007](0007-pricing-trial-and-stripe-phasing.md).
 
+## Alternatives
+
+| Option | Why it was considered | Why it lost or won |
+| --- | --- | --- |
+| **A. Keep Foundry `gpt-4o-mini`** | That was the 2026-12-05 model name. | Rejected. The model is deprecated on Foundry. Microsoft lists `gpt-6-luna` (`2026-09-22`) as GA and as a replacement. |
+| **B. Host Luna on OpenAI.com as the production path** | The private agent already calls OpenAI Luna + `web_search`. | Rejected. Production hosting is Foundry + Semantic Kernel ([ADR 0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md)). OpenAI.com is not the primary host. |
+| **C. Free users get no Luna; matcher + manual map only** | Cheapest free tier. Users research or remember merchants themselves. | Rejected as the full free cut. Limited raw Luna suggests, with no web tool, stay on free. Manual map remains available when the cap is hit. |
+| **D. Free Luna with web search** | One model path for everyone; better first-import suggestions. | Rejected. Web search is the paid time-saver. Free keeps capped Luna with **no** web tool. |
+| **E. Auto-run web search on every unmatched row** | Users would not have to select merchants. | Rejected. Search spend and memo egress would scale with import size. The user multi-selects unmatched merchants and asks for the report. Charge per unique merchant. |
+| **F. Copy the personal agent: registry scrape, scheduled research, email review** | That flow already resolves unknown merchants. | Rejected for the public web app. No lista-firme / listafirme scrape, no scheduled merchant job, no email HMAC review. Results stay in the importer UI. |
+| **G. Foundry file-search RAG over a merchant corpus** | Would ground merchant identity without live web search. | Rejected for v1. Merchant identity is public web lookup plus the user’s YNAB payee list. No file-search RAG. |
+| **H. Foundry Luna; free no web; paid user-initiated web search in-app** | One Foundry deployment; web tool entitlement-gated. | **Chosen.** Human confirm still required. Spike Foundry Luna + `web_search` before build. Exact *N* and credit price stay Proposed. |
+
 ## Consequences
 
 - Free and paid share one Foundry Luna deployment; the web tool is entitlement-gated.

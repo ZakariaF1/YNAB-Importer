@@ -14,6 +14,13 @@ Users care about categorization in YNAB. Building an in-app category classifier 
 - Unknown / new payees stay **uncategorized** until the user sets them in YNAB.
 - We do **not** invent or suggest categories in v1.
 
+## Alternatives
+
+| Option | Why it was considered | Why it lost or won |
+| --- | --- | --- |
+| **A. In-app AI category classifier** | Users care about categories, and messy memos make categories look like an AI problem. | Rejected. It duplicates YNAB, expands AI scope and COGS, and turns the product into a budget concierge. |
+| **B. Resolve payees; let YNAB apply payee defaults** | Matches how YNAB already categorizes known payees. | **Chosen.** Unknown payees stay uncategorized until the user sets them in YNAB. Preview stays focused on payee quality. Future category AI needs a separate ADR. |
+
 ## Consequences
 
 - Preview UI focuses on payee match/suggest quality.

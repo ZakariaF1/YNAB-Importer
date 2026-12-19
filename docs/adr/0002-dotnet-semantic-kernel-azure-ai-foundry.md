@@ -5,12 +5,7 @@
 
 ## Context
 
-The product must be both a usable importer and credible **AI-103 / Azure AI** evidence: plugins, grounding, human-in-the-loop, observability. Options considered:
-
-- **A:** Node/TypeScript web + Azure OpenAI (faster reuse of private-agent TS transforms).
-- **B:** .NET + Semantic Kernel + Azure AI Foundry (strongest certificate narrative; Azure-native hosting).
-
-Certificate motive and Azure-only hosting favor B. Parsing and YNAB HTTP must remain ordinary deterministic services; SK must not own spreadsheet parsing or auth.
+The product must be both a usable importer and credible **AI-103 / Azure AI** evidence: plugins, grounding, human-in-the-loop, observability. Parsing and YNAB HTTP must remain ordinary deterministic services; SK must not own spreadsheet parsing or auth.
 
 ## Decision
 
@@ -19,6 +14,13 @@ Certificate motive and Azure-only hosting favor B. Parsing and YNAB HTTP must re
 - Model hosting and governance: **Azure AI Foundry** (not raw chat-only / ad-hoc OpenAI keys as the primary path).
 - Production model: Foundry **`gpt-6-luna`** ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). The 2026-12-05 `gpt-4o-mini` name is superseded.
 - Domain transforms stay framework-agnostic behind ports; SK calls them as plugins where appropriate.
+
+## Alternatives
+
+| Option | Why it was considered | Why it lost or won |
+| --- | --- | --- |
+| **A. Node/TypeScript web + Azure OpenAI** | Fastest reuse of the private agent’s TypeScript transforms, parsers, and payee maps. | Rejected as the application stack. Certificate motive and Azure-native hosting favor .NET + SK + Foundry. Domain knowledge still ports; the runtime does not have to stay TypeScript. |
+| **B. .NET + Semantic Kernel + Azure AI Foundry** | Strongest certificate narrative: plugins, grounding, HITL, observability. Azure-native hosting. | **Chosen.** Parsing, YNAB HTTP, and auth stay ordinary deterministic services. Ad-hoc OpenAI keys are not the primary model path. Model name is locked in ADR 0008. |
 
 ## Consequences
 

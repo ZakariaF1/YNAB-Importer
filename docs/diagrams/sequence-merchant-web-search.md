@@ -23,7 +23,7 @@ sequenceDiagram
         end
         API->>DB: Debit web-search credits per unique merchant
         API-->>UI: In-app report
-        User->>UI: Apply or edit payees on rows
+        User->>UI: Approve, edit, or one-off on rows
         Note over User,UI: Human confirm still required before commit
     end
 ```

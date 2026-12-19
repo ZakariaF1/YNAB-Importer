@@ -49,7 +49,7 @@
   <g transform="translate(680,340)">
     <rect width="180" height="70" rx="6" fill="#999999" stroke="#6b6b6b" stroke-width="2"/>
     <text x="90" y="30" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="13" text-anchor="middle">Azure AI Foundry</text>
-    <text x="90" y="50" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="middle">Payee suggest · gpt-4o-mini</text>
+    <text x="90" y="50" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="middle">gpt-6-luna · paid web search</text>
   </g>
 
   <!-- Edges -->
@@ -66,5 +66,5 @@
   <text x="620" y="215" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="middle">OAuth + API</text>
 
   <path d="M560 280 L680 370" stroke="#444444" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
-  <text x="600" y="340" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="middle">suggest (capped)</text>
+  <text x="600" y="340" fill="#333333" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="middle">Luna / paid search</text>
 </svg>

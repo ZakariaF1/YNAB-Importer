@@ -9,7 +9,7 @@ C4Context
 
     System_Ext(bank, "Bank (user-side)", "User exports XLS/CSV; no login by our system")
     System_Ext(ynab, "YNAB API", "Budgets, accounts, payees, transactions via OAuth")
-    System_Ext(foundry, "Azure AI Foundry", "gpt-4o-mini for payee suggest")
+    System_Ext(foundry, "Azure AI Foundry", "gpt-6-luna suggest; paid web search")
     System_Ext(idp, "Entra External ID", "Sign-in / AuthN")
 
     Rel(user, bank, "Exports statement outside the app")
@@ -17,5 +17,5 @@ C4Context
     Rel(user, idp, "Signs in")
     Rel(importer, idp, "Validates identity")
     Rel(importer, ynab, "OAuth; read payees; write transactions")
-    Rel(importer, foundry, "Payee suggest (quota-capped)")
+    Rel(importer, foundry, "Luna suggest (capped, no web on free); paid web search")
 ```

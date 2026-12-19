@@ -43,6 +43,6 @@ The 2026-12-05 “short trial → paid personal including AI suggestions” sket
 
 ## Consequences
 
-- Product and FinOps share meter tables for Luna suggests and web-search credits.
+- Product and FinOps share Postgres meter tables for Luna suggests and web-search credits. A paid merchant credit is one unique merchant. Azure web-search cost follows `tool_usage.web_search.num_requests`.
 - Marketing may say “from a few euros” only after freeze; docs must label TBD figures as Proposed, including the free Luna **50**.
 - Entitlement checks land in v1 as quota counters even before Stripe.

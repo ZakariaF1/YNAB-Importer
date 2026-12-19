@@ -18,7 +18,7 @@ A first import can leave many unmatched merchants. Luna must stay capped, and th
 5. **Hard per-user monthly Luna cap:** Proposed **50 unique unmatched merchants / month**, no web tool. Server-enforced; soft warn ≈80%, hard block at 100%. Exact **50** stays **Proposed** until pricing freeze (see [ADR 0007](0007-pricing-trial-and-stripe-phasing.md)). When the cap is hit, the user maps by hand.
 6. **UI trigger (Accepted):** after match, the preview shows unmatched merchants. The user may **multi-select** merchants and request Luna suggest. An **auto-suggest unmatched merchants with Luna** toggle exists and is **off by default**. Auto-suggest runs no-web Luna only, and only while monthly and per-import quota remain.
 7. Also cap **max unique unmatched merchants sent to Luna per import** so one batch cannot burn the month. Exact per-import figure is **Proposed**; it cannot exceed remaining monthly Luna quota. The old order-of-magnitude 50 example was a per-import cap; **50** is now the Proposed **monthly** Luna figure, so the per-import cap must be set separately.
-8. Meter each Foundry / Agent Framework suggest call with `user_id`, tokens, latency, outcome, and whether web search ran; failed provider errors should not consume quota (or refund on failure).
+8. Meter each Foundry / Agent Framework suggest call in Postgres with `user_id`, `import_job_id`, `ai_run_id`, tokens, latency, outcome, and whether the web tool was enabled. A paid web-search run also stores `tool_usage.web_search.num_requests`. App Insights traces the call. Postgres remains the quota record. Failed provider errors should not consume quota (or refund on failure). Log redaction and retention live in the [ARD](../ard.md).
 9. Count **1** against the free Luna cap when a no-web suggest runs for one **unique unmatched merchant**, whether the user multi-selected it or the auto-suggest toggle requested it. Several rows of the same merchant in one import count once. Exact/fuzzy/rule matches count **0**. Paid web search is a separate credit meter, per unique merchant.
 
 ## Alternatives
@@ -40,3 +40,4 @@ A first import can leave many unmatched merchants. Luna must stay capped, and th
 - Preview UI needs merchant multi-select, a default-off Luna auto-suggest toggle, and a visible remaining monthly Luna quota.
 - Learning updates keyword→payee maps **only after** explicit confirm.
 - Product can demo AI-103 (plugins, grounding, HITL, telemetry) without making AI the pipeline.
+- Quota meters live in Postgres. Web-search cost uses Foundry `num_requests`. Logging must not store memos, tokens, or raw prompts ([ARD](../ard.md)).

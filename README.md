@@ -1,6 +1,6 @@
 # YNAB-Importer
 
-Public **statement → YNAB** importer with AI-assisted payee suggestion (Azure AI Foundry **gpt-6-luna** + Semantic Kernel). Free suggest has no web search and a Proposed monthly cap of 50 unique merchants. Luna auto-suggest is off by default. Paid adds merchant web search. No bank-login automation.
+Public **statement → YNAB** importer with AI-assisted payee suggestion (Azure AI Foundry **gpt-6-luna** + Microsoft Agent Framework). Free suggest has no web search and a Proposed monthly cap of 50 unique merchants. Luna auto-suggest is off by default. Paid adds merchant web search. No bank-login automation.
 
 Application code starts only after explicit **`GO TO CODE`**. Architecture docs are updated as decisions lock.
 

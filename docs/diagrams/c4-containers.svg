@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="title desc">
   <title id="title">C4 Containers — YNAB Statement Importer</title>
-  <desc id="desc">Angular SPA and .NET + Semantic Kernel API with shared Postgres, blob storage, Key Vault; external YNAB, Azure AI Foundry (gpt-6-luna, paid web search), and Entra External ID.</desc>
+  <desc id="desc">Angular SPA and .NET + Microsoft Agent Framework API with shared Postgres, blob storage, Key Vault; external YNAB, Azure AI Foundry (gpt-6-luna, paid web search), and Entra External ID.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/>
@@ -32,7 +32,7 @@
   <g transform="translate(440,130)">
     <rect width="180" height="72" rx="6" fill="#1168bd" stroke="#0b4884" stroke-width="2"/>
     <text x="90" y="28" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="12" text-anchor="middle">API / App host</text>
-    <text x="90" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">.NET + Semantic Kernel</text>
+    <text x="90" y="48" fill="#e8eef5" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="middle">.NET + Agent Framework</text>
   </g>
 
   <!-- Postgres -->

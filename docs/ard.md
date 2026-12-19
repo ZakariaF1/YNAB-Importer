@@ -38,7 +38,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 2. User uploads a supported statement file to object storage (short TTL, encrypted at rest).
 3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules.
 4. Unknowns → user multi-selects unmatched merchants, or turns on the default-off Luna auto-suggest toggle. Capped Foundry **gpt-6-luna** suggest via Microsoft Agent Framework, grounded on the payee list, **no web tool**. User may also map leftovers by hand. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md)).
-5. **Paid (phase still open for v1 vs later):** user multi-selects unmatched merchants and generates an in-app Foundry web-search report; applies payees onto preview rows. Web search is never auto-run ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
+5. **Paid (v1):** user multi-selects unmatched merchants and generates an in-app Foundry web-search report; applies payees onto preview rows. Web search is never auto-run. Until Stripe in v1.1, paid access is an allowlist entitlement and an in-app credit counter ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md)).
 6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
 7. Per-user learned keyword→payee rules only after explicit accept; Proposed monthly Luna cap **50 unique merchants**; paid web-search credits per unique merchant.
 
@@ -212,7 +212,7 @@ Order-of-magnitude for tens of users (see [ADR 0007](adr/0007-pricing-trial-and-
 | --- | --- |
 | Azure compute/storage/DB | Prefer F1 / consumption / free-trial SKUs for first deploy |
 | Azure AI Foundry `gpt-6-luna` | **Not** $0 beyond credits — free-tier variable cost; hard suggestion caps |
-| Foundry `web_search` (Web IQ) | Paid-tier variable cost; credit-metered per unique merchant. Direct Web IQ APIs are not a second v1 path. |
+| Foundry `web_search` (Web IQ) | Paid-tier variable cost in v1; credit-metered per unique merchant. Direct Web IQ APIs are not a second v1 path. |
 | Key Vault + App Insights | Small; keep retention low |
 | Stripe fees (v1.1) | Standard SaaS processing |
 

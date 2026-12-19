@@ -16,7 +16,7 @@ The 2026-12-05 “short trial → paid personal including AI suggestions” sket
 - **Monetization shape:** **free** import bridge + matcher + limited Luna suggests with **no web**; **paid** adds merchant web search.
 - Free and paid users both keep the no-web Luna path. Paid web search is an extra meter, not a replacement.
 - Luna requests are user-triggered: multi-select unmatched merchants, or an auto-suggest toggle that is **off by default** ([ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
-- **v1:** logical multi-tenant + hard AI caps; **allowlist/waitlist** OK — **no** requirement to ship Stripe in v1.
+- **v1:** logical multi-tenant + hard AI caps; free Luna and paid web search both ship. **Allowlist/waitlist** OK — **no** requirement to ship Stripe in v1. Paid web-search access is an in-app credit counter until Stripe.
 - **v1.1:** **Stripe** Checkout + Customer Portal; webhook-driven entitlements; optional web-search top-up SKU.
 - Reject for v1: BYOK as primary path; 2–3 month free trial of paid web search as default; pure usage-only pricing; per-Azure-tenant billing isolation.
 

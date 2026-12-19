@@ -15,7 +15,7 @@ The free product is the Romanian-bank → YNAB bridge. Users may start with zero
 
 1. Production model: Foundry **`gpt-6-luna`** via Microsoft Agent Framework. Not OpenAI.com as the primary host.
 2. **Free AI:** Luna suggest for unmatched merchants, **no web-search tool**, hard monthly cap Proposed **50 unique merchants**. Deterministic match and manual mapping remain available when the cap is hit. Trigger is multi-select, or auto-suggest Luna with the toggle **off by default** ([ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
-3. **Paid AI:** user multi-selects unmatched merchants and generates an **in-app web-search report** using Foundry `web_search`, which Microsoft documents as powered by Web IQ. Charge per unique merchant. User applies or edits payees onto preview rows. Human confirm still required. Not email. Web search is never auto-run. Paid users still have the no-web Luna path. Direct Web IQ APIs (Browse, Auto, News, Images) are not a second v1 search path.
+3. **Paid AI (v1):** user multi-selects unmatched merchants and generates an **in-app web-search report** using Foundry `web_search`, which Microsoft documents as powered by Web IQ. Charge per unique merchant. User applies or edits payees onto preview rows. Human confirm still required. Not email. Web search is never auto-run. Paid users still have the no-web Luna path. Direct Web IQ APIs (Browse, Auto, News, Images) are not a second v1 search path. Until Stripe in v1.1, paid web search is an allowlist entitlement with an in-app credit counter.
 4. Stay out: Foundry file-search RAG, lista-firme / listafirme scrape, scheduled or email-delivered merchant research, automatic web search on unmatched rows.
 5. Spike before build: confirm `gpt-6-luna` + `web_search` on the project Foundry deployment.
 
@@ -39,5 +39,6 @@ This ADR amends the model named in ADR 0002 and the AI surface in [ADR 0005](000
 
 - Free and paid share one Foundry Luna deployment; the web tool is entitlement-gated.
 - Review UI is required for AI and web-search rows.
-- AI-103 demo: free path shows Luna + payee grounding + confirm; paid path shows web search when that phase ships.
+- AI-103 demo: free path shows Luna + payee grounding + confirm; paid path shows web search. Both ship in v1.
+- v1 paid web search does not wait for Stripe. Credits are an in-app counter until v1.1.
 - Proposed free Luna cap **50** and credit price stay Proposed until pricing freeze.

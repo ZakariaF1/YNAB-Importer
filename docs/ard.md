@@ -74,12 +74,12 @@ Sources: [diagrams README](diagrams/README.md).
 | **Enrichment (rules + Agent Framework)** | Rule/fuzzy match first; no-web Luna suggest for selected or auto-suggested leftovers, within monthly and per-import caps; paid web-search report; tools (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). |
 | **Import service** | Idempotent YNAB writes, flags, dry-run vs commit, job status. |
 | **Learning store** | Per-user payee rules after confirm (`learned` / `manual`). First import may start at zero rules. |
-| **Postgres (shared)** | Users, connections, jobs, drafts, rules, Luna and web-search meters — keyed by `user_id` / `tenant_id`. |
+| **Postgres (shared)** | Users, connections, jobs, drafts, rules, and the Luna / web-search meter tables that enforce quotas — keyed by `user_id` / `tenant_id`. |
 | **Object storage** | Statement blobs; short retention. |
 | **Key Vault** | Secrets and encrypted YNAB token material. |
 | **Azure AI Foundry** | `gpt-6-luna` hosting; paid `web_search` (Web IQ). |
 | **YNAB API** | User-authorized budget/account/payee/transaction operations. |
-| **App Insights / logging** | Job traces, redacted AI call logs, cost meters. |
+| **App Insights / logging** | Job traces, redacted AI call logs, and security events. Quota and cost truth stay in Postgres. |
 
 Bounded contexts (logical): Identity & connections · Ingestion · Enrichment · Import · Learning · Observability.
 
@@ -110,7 +110,7 @@ Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap
 | **Postgres** | Multi-tenant application data |
 | **Azure Blob / storage** | Statement files |
 | **Key Vault** | Secrets / token encryption keys |
-| **App Insights** | Telemetry |
+| **App Insights** | Job traces, redacted AI logs, security events |
 | **Stripe** (v1.1) | Subscriptions, free→paid entitlements, optional web-search top-ups |
 
 ## Data Flows/APIs
@@ -164,7 +164,8 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 - Token theft — encrypt, short sessions, disconnect audit.
 - Cost abuse — Proposed monthly Luna cap of 50 unique merchants, per-import Luna cap, paid web-search credits. Luna auto-suggest is off by default. Web search is never auto-run.
 - Web-search egress — redacted merchant query; results untrusted; no registry scrape.
-- GDPR — export/delete account; published statement retention.
+- GDPR — export/delete account, including meters and logs; published statement and telemetry retention.
+- Log leakage — statement rows, memos, tokens, raw prompts, and full search payloads stay out of App Insights.
 
 ### Threat view (headline flows)
 
@@ -172,14 +173,36 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 | --- | --- | --- | --- |
 | Upload/parse | Statement file, PII in memos | Malware/DoS, over-retention | Caps, safe parse, short TTL, encrypt at rest |
 | Luna suggest | Memos, payee list, Foundry spend | Injection, data egress, cost runaway | Grounding + allowlisted plugins; Content Safety; monthly and per-import quotas; no web on free; auto-suggest off by default |
-| Paid web search | Merchant query, Foundry + search spend | Memo leakage, untrusted web results, cost runaway | User-initiated only; redact query; treat results as untrusted; credit meter |
+| Paid web search | Merchant query, Foundry + search spend | Memo leakage, untrusted web results, cost runaway | User-initiated only; redact query; treat results as untrusted; Postgres credit meter plus `tool_usage.web_search.num_requests` |
+| Logging | Memos, tokens, prompts, tenant data | PII or secrets copied into App Insights | Structured redacted logs; production debug off; Postgres remains the quota record |
 | YNAB import | OAuth token, budget data | Token theft, duplicate posts | Encrypt tokens; idempotent import; human confirm for AI rows |
+
+### Logging and meters
+
+Postgres is the source of truth for Luna caps, web-search credits, refunds, and FinOps. App Insights is for traces and support. A missing telemetry event must not change a quota.
+
+Each AI run record keeps `user_id`, `import_job_id`, `ai_run_id`, Foundry response id, model, tokens, latency, outcome, estimated cost, and whether the web tool was enabled. A paid web-search run also stores `tool_usage.web_search.num_requests`. The customer credit stays one unique merchant. The request count is the Azure bill.
+
+Correlate one import with `user_id`, `import_job_id`, and `ai_run_id` on the same trace.
+
+Record these events: quota warn near 80%, hard block, credit consume, refund, Content Safety skip, accept / edit / skip, parse failure, dedupe skip, YNAB commit success or partial failure, sign-in failure, YNAB connect or disconnect, and upload reject. After row drafts expire, the job summary keeps decision counts so accept rate and import failure rate can still be measured.
+
+Never write statement contents, full memos, YNAB tokens, OAuth codes, raw prompts, payee lists, or full web-search payloads to logs. Log a merchant key or hash, redacted-query length, citation count, and outcome.
+
+Production logging stays structured info. The charter debug flag stays off unless an operator turns it on for a short window.
+
+App Insights retention stays short, matching [ADR 0003](adr/0003-azure-only-hosting.md). `ai_runs` and monthly counters stay long enough for a quota dispute. Exact retention days stay **Proposed**. Account delete removes or anonymizes meters and logs.
+
+Alert on Azure budget, Foundry errors, import failure rate, and a sudden jump in web-search requests.
+
+A full logging ADR waits for the threat-model detail pass.
 
 ### Fitness checks
 
 - CI: build + test + static analysis once code exists (charter).
-- Meter every AI call with `user_id`, tokens, whether web search ran, estimated cost.
-- Quotas enforced server-side (soft warn ~80%, hard block 100%).
+- Meter every AI call in Postgres with `user_id`, tokens, web-tool flag, `num_requests` when web search ran, and estimated cost.
+- Quotas enforced server-side from those Postgres meters (soft warn ~80%, hard block 100%).
+- App Insights traces carry the correlation ids above and none of the forbidden log fields.
 
 ## COGS
 

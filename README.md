@@ -1,6 +1,6 @@
 # YNAB-Importer
 
-Public **statement → YNAB** importer with AI-assisted payee suggestion (Azure AI Foundry **gpt-6-luna** + Microsoft Agent Framework). Free suggest has no web search, a Proposed monthly cap of 250 unique merchants, and a Proposed per-import cap of 50. Luna auto-suggest is off by default and warns when enabled. The user may instead spend a Proposed one-time 10 web-search credits. No bank-login automation.
+Public **statement → YNAB** importer with AI-assisted payee suggestion (Azure AI Foundry **gpt-6-luna** + Microsoft Agent Framework). Free suggest has no web search, a Proposed starting Luna balance of 200 unique merchants, and a Proposed standing refill of 50. One Luna request uses a saved batch size, default 10, range 10–50. Automatic Luna suggest is off by default and warns when enabled. The user may instead select merchants and spend a Proposed one-time 10 web-search credits. No bank-login automation.
 
 Application code starts only after explicit **`GO TO CODE`**. Architecture docs are updated as decisions lock.
 

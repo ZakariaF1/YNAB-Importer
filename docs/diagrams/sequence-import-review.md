@@ -1,6 +1,6 @@
 # Sequence — import preview and confirm
 
-Import path: upload → parse → matcher → preview unmatched merchants → multi-select and choose no-web Luna or web search, or enable default-off Luna auto-suggest after the warning → human confirm → YNAB commit. Web search is the other sequence.
+Import path: upload → parse → matcher → preview unmatched merchants → select merchants for Free AI Searches, or enable default-off automatic Luna after the warning → review each row with Approve, Edit, or One-off → YNAB commit. Web search is the other sequence.
 
 ```mermaid
 sequenceDiagram
@@ -17,28 +17,28 @@ sequenceDiagram
     API->>DB: Load payee cache + payee_rules
     API->>API: Deterministic match
     API-->>UI: Preview matched and unmatched rows
-    alt Luna auto-suggest toggle on (default off)
-        User->>UI: Enable Luna auto-suggest
-        UI-->>User: Warn: no web, spends Luna quota, up to 50 or remaining monthly
-        UI->>API: Request Luna for unmatched merchants
-    else User multi-selects unmatched merchants and chooses Luna
-        User->>UI: Select merchants and request Luna suggest
+    alt Automatic Luna toggle on (default off)
+        User->>UI: Enable automatic Luna
+        UI-->>User: Warn: no web, spends Luna balance, one batch
+        UI->>API: Request Luna for one batch
+    else User selects unmatched merchants
+        User->>UI: Select merchants and request Free AI Searches
         UI->>API: POST selected merchants
     end
-    API->>DB: Check monthly 250 and per-import 50 Luna quota
-    alt Quota remains
-        loop Each unique unmatched merchant in quota
+    API->>DB: Check Luna balance and saved batch size
+    alt Balance remains
+        loop Each unique unmatched merchant in this batch
             API->>Foundry: Suggest payee (no web tool)
-            Foundry-->>API: Payee from user list
+            Foundry-->>API: Payee, merchant string, confidence
         end
-        API->>DB: Count 1 per unique merchant on Luna meter
-    else Luna quota exhausted
-        API-->>UI: Luna cap reached; web search if credits remain, or manual map
+        API->>DB: Count 1 per unique merchant on Luna balance
+    else Luna balance is 0
+        API-->>UI: Luna balance empty; web search if credits remain, or manual map
     end
-    API-->>UI: Preview with Luna suggestions
-    User->>UI: Map leftovers / accept / edit / skip
+    API-->>UI: Preview with suggestions
+    User->>UI: Approve, edit, or one-off; payee required
     UI->>API: Confirm decisions
-    API->>DB: Save payee_rules for accepted maps
+    API->>DB: Save payee_rules only for Approve
     API->>YNAB: Commit transactions
     YNAB-->>API: OK
     API-->>UI: Import result

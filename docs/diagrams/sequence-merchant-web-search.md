@@ -1,6 +1,6 @@
 # Sequence — merchant web search
 
-For selected unmatched merchants the user may choose an in-app Foundry Luna + web-search report instead of no-web Luna. That choice spends a web-search credit, not also a Luna credit. Until Stripe the allowance is a Proposed one-time 10. Confirm is still required before YNAB commit. Web search never auto-runs.
+The user selects unmatched merchants and may request an in-app report from the same Foundry gpt-6-luna deployment with web search enabled. That choice spends a web-search credit, not also a Luna credit. Until Stripe the allowance is a Proposed one-time 10, not a paid checkout. Confirm is still required before YNAB commit. Web search never auto-runs.
 
 ```mermaid
 sequenceDiagram
@@ -11,7 +11,7 @@ sequenceDiagram
     participant Foundry as Foundry gpt-6-luna + web_search
 
     User->>UI: Multi-select unmatched merchants
-    User->>UI: Choose web search instead of Luna
+    User->>UI: Request Web searches
     UI->>API: POST selected merchants
     API->>DB: Check web-search credits
     alt No web-search credits remain

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
   <title id="title">Sequence — merchant web search</title>
-  <desc id="desc">User selects unmatched merchants and chooses web search instead of Luna. API checks web-search credits, Foundry Luna searches the web, UI shows an in-app report, user applies payees. Confirm is still required.</desc>
+  <desc id="desc">User selects unmatched merchants and requests web search. The same Foundry gpt-6-luna deployment runs with web search. API checks web-search credits, UI shows an in-app report, user approves, edits, or marks one-off. Confirm is still required.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/>

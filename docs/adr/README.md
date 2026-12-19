@@ -35,7 +35,7 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard Luna caps | Accepted (Luna 200 start, 50 refill, batch 10–50 Proposed) |
 | [0006](0006-categories-via-ynab-payee-defaults.md) | Categories via YNAB payee defaults | Accepted |
 | [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / web search; Stripe in v1.1 | Accepted direction; price/quota figures Proposed |
-| [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna; Luna no web; user-chosen merchant web search | Accepted (Luna 200 / 50 and one-time 10 web credits Proposed) |
+| [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna for no-web suggest and merchant web search | Accepted (Luna 200 / 50 and one-time 10 web credits Proposed) |
 
 ## How to add one
 

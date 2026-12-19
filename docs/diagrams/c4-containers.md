@@ -7,7 +7,7 @@ C4Container
     Person(user, "YNAB user")
 
     System_Boundary(app, "YNAB Statement Importer") {
-        Container(web, "Web UI", "Angular SPA", "Upload, preview, review, paid merchant report, commit")
+        Container(web, "Web UI", "Angular SPA", "Upload, preview, review, merchant web-search report, commit")
         Container(api, "API / App host", ".NET + Agent Framework", "Auth, jobs, quotas, payee agent")
         ContainerDb(db, "Postgres", "Shared DB", "Users, jobs, drafts, rules, Luna and web-search meters")
         Container(blob, "Object storage", "Azure Blob", "Statement files (short TTL)")

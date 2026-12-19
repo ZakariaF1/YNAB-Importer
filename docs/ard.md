@@ -1,10 +1,10 @@
 # Architecture Requirements Document — YNAB Statement Importer
 
-**Status:** Target architecture (pre–`GO TO CODE`; no production deploy yet)  
-**Date:** 2026-12-05 (Europe/Bucharest)  
+**Status:** Target architecture (docs current; no production deploy yet)  
+**Date:** 2026-12-19 (Europe/Bucharest)  
 **Related:** [ADR index](adr/README.md) · [Diagrams](diagrams/) · [Engineering charter](engineering-charter.md)
 
-This ARD describes the **intended** public product architecture locked in Project planning. Sections that would describe live production are marked accordingly until the app ships.
+This ARD describes the **intended** public product architecture. Sections that would describe live production are marked accordingly until the app ships. Application code still waits for explicit `GO TO CODE`; architecture docs are kept current as decisions lock.
 
 ## Context
 
@@ -12,8 +12,10 @@ This ARD describes the **intended** public product architecture locked in Projec
 
 Public web app: **upload a bank statement → match/suggest payees against the user’s YNAB payees → human confirms → import into a personal YNAB budget/account.**
 
-- Expandable **statement adapters** (thin prod MVP: first format likely ING personal export; dialect TBD).
-- **AI-103 evidence path:** Azure AI Foundry + Semantic Kernel for **suggest-only** payee resolution, grounded on the user’s YNAB payee list, with human confirmation and telemetry.
+The free product is the Romanian-bank bridge YNAB does not provide. Users may start with zero learned memo→payee rules, map leftovers, and teach the matcher.
+
+- Expandable **statement adapters** (thin prod MVP: first format ING personal export).
+- **AI-103 evidence path:** Azure AI Foundry **gpt-6-luna** + Semantic Kernel. Free suggest has **no web tool** and a monthly cap. Paid adds user-initiated merchant **web search**. Human confirmation and telemetry on both ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
 - **Logical multi-tenant** SaaS (shared app/DB; per-user isolation).
 - **Azure-only** .NET hosting.
 
@@ -25,46 +27,57 @@ Public web app: **upload a bank statement → match/suggest payees against the u
 - Inventing categories in-app ([ADR 0006](adr/0006-categories-via-ynab-payee-defaults.md))
 - Billing provider in v1 (Stripe/Paddle targeted for v1.1; [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md))
 - Schema/DB-per-customer or Azure-tenant-per-customer isolation ([ADR 0004](adr/0004-logical-multi-tenancy.md))
+- Foundry file-search RAG, lista-firme / listafirme scrape, scheduled or email-delivered merchant research ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md))
+- Creating new YNAB payees via AI
 
 ## Proposed Approach
 
-**Statement-in, YNAB-out.** Treat AI as a bounded enrichment assistant, not the pipeline.
+**Statement-in, YNAB-out.** Treat AI as a bounded enrichment assistant, not the pipeline. Free is not “upload → parse → commit” with no review: unmatched rows still need a payee before they land in YNAB.
 
 1. User signs in and connects YNAB via OAuth; selects personal budget + account.
 2. User uploads a supported statement file to object storage (short TTL, encrypted at rest).
-3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees.
-4. Unknowns → Semantic Kernel payee agent (Foundry-hosted model) with plugins grounded on the payee list; **no auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md)).
-5. Idempotent import; YNAB applies default categories for known payees.
-6. Per-user learned keyword→payee rules only after explicit accept; hard monthly AI suggestion caps.
+3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules.
+4. Unknowns → optional capped Foundry **gpt-6-luna** suggest via Semantic Kernel, grounded on the payee list, **no web tool** on free. User may also map leftovers by hand. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md)).
+5. **Paid (phase still open for v1 vs later):** user multi-selects unmatched merchants and generates an in-app Foundry web-search report; applies payees onto preview rows ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
+6. Idempotent import; YNAB applies default categories for known payees.
+7. Per-user learned keyword→payee rules only after explicit accept; hard monthly Luna caps; paid web-search credits per unique merchant.
 
-Stack and hosting: **.NET + Semantic Kernel + Azure AI Foundry**, Azure-only ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md)).
+Stack and hosting: **.NET + Semantic Kernel + Azure AI Foundry gpt-6-luna**, Azure-only ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
 
 ### Diagrams
 
 ![C4 Context — YNAB Statement Importer](diagrams/c4-context.svg)
 
-*System context: user uploads statements; Entra External ID, YNAB OAuth, Azure AI Foundry (gpt-4o-mini); no bank login.*
+*System context: user uploads statements; Entra External ID, YNAB OAuth, Azure AI Foundry (gpt-6-luna; paid web search); no bank login.*
 
 ![C4 Containers — YNAB Statement Importer](diagrams/c4-containers.svg)
 
 *Containers: Angular SPA, .NET + Semantic Kernel API, Postgres, blob storage, Key Vault.*
 
-Sources: [C4 Context SVG](diagrams/c4-context.svg) · [C4 Containers SVG](diagrams/c4-containers.svg) · [Mermaid sources](diagrams/README.md).
+![Sequence — import preview and confirm](diagrams/sequence-import-review.svg)
+
+*Free path: upload → parse → match → optional Luna suggest without web → confirm → YNAB commit.*
+
+![Sequence — paid merchant web search](diagrams/sequence-merchant-web-search.svg)
+
+*Paid path: select unmatched merchants → credits → Foundry web search → in-app report → apply payees. Confirm still required.*
+
+Sources: [diagrams README](diagrams/README.md).
 
 ## Individual Components Roles and Responsibilities
 
 | Component | Role |
 | --- | --- |
-| **Web UI** | Upload, preview/review table, accept/edit/skip suggestions, dry-run vs commit, job history. Thin presentation. |
-| **API / application host** | Auth sessions, YNAB OAuth client, import jobs, quotas, orchestration. Composition root for ports/adapters. |
+| **Web UI** | Upload, preview/review table, manual map, accept/edit/skip, paid merchant report, dry-run vs commit, job history. Thin presentation. |
+| **API / application host** | Auth sessions, YNAB OAuth client, import jobs, Luna and web-search quotas, orchestration. Composition root for ports/adapters. |
 | **Ingestion / parse workers** | Validate uploads; safe parse of XLS/CSV into `TransactionDraft`; no AI. |
-| **Enrichment (rules + SK)** | Rule/fuzzy match first; SK agent for leftovers via plugins (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). |
+| **Enrichment (rules + SK)** | Rule/fuzzy match first; Luna suggest for leftovers (no web on free); paid web-search report; plugins (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). |
 | **Import service** | Idempotent YNAB writes, flags, dry-run vs commit, job status. |
-| **Learning store** | Per-user payee rules after confirm (`starter` / `learned` / `manual`). |
-| **Postgres (shared)** | Users, connections, jobs, drafts, rules, AI run meters — keyed by `user_id` / `tenant_id`. |
+| **Learning store** | Per-user payee rules after confirm (`learned` / `manual`). First import may start at zero rules. |
+| **Postgres (shared)** | Users, connections, jobs, drafts, rules, Luna and web-search meters — keyed by `user_id` / `tenant_id`. |
 | **Object storage** | Statement blobs; short retention. |
 | **Key Vault** | Secrets and encrypted YNAB token material. |
-| **Azure AI Foundry** | Model hosting/governance for payee suggest. |
+| **Azure AI Foundry** | `gpt-6-luna` hosting; paid `web_search`. |
 | **YNAB API** | User-authorized budget/account/payee/transaction operations. |
 | **App Insights / logging** | Job traces, redacted AI call logs, cost meters. |
 
@@ -80,7 +93,7 @@ Bounded contexts (logical): Identity & connections · Ingestion · Enrichment ·
 | Data | Shared Postgres (or interim cheap SKU); pick one — avoid over-buy |
 | Files | Azure Blob (or equivalent object storage) |
 | Secrets | Key Vault |
-| AI | Azure AI Foundry / Azure OpenAI (paid beyond trial credits) — quota-capped |
+| AI | Azure AI Foundry `gpt-6-luna` (paid beyond trial credits) — Luna quota on free; web-search credits on paid |
 | Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription; budget alerts |
 | Billing product | Allowlist/waitlist in v1; Stripe Checkout + portal in v1.1 |
 
@@ -91,14 +104,14 @@ Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap
 | Dependency | Use |
 | --- | --- |
 | **YNAB API** | OAuth, payees, transactions, budgets/accounts |
-| **Azure AI Foundry** | Chat/completion model for payee suggest |
+| **Azure AI Foundry** | `gpt-6-luna` for payee suggest; `web_search` for paid merchant reports |
 | **Semantic Kernel** | Plugins, agent orchestration, grounding hooks |
-| **Identity provider** | Sign-in — exact provider TBD (Microsoft / GitHub / magic link) |
+| **Entra External ID** | Sign-in / AuthN |
 | **Postgres** | Multi-tenant application data |
 | **Azure Blob / storage** | Statement files |
 | **Key Vault** | Secrets / token encryption keys |
 | **App Insights** | Telemetry |
-| **Stripe** (v1.1) | Subscriptions, trial→paid, optional top-ups |
+| **Stripe** (v1.1) | Subscriptions, free→paid entitlements, optional web-search top-ups |
 
 ## Data Flows/APIs
 
@@ -109,11 +122,12 @@ High-level happy path:
 3. **Upload** — `POST` statement → virus/size checks → blob + `import_job`.
 4. **Parse** — worker produces `transaction_drafts`.
 5. **Match** — exact/fuzzy against YNAB payees + saved rules (no AI quota).
-6. **Suggest** — for unknowns, SK/Foundry call (counts toward monthly cap) → UI review.
-7. **Confirm** — accept/edit/skip → optional learn mapping.
-8. **Import** — dry-run summary → commit to YNAB (idempotent) → job complete; delete/TTL blob.
+6. **Suggest** — for unknowns, capped Foundry Luna call with no web tool (counts toward monthly free cap) → UI review. User may map by hand.
+7. **Paid web search** (when entitled) — selected unmatched merchants → Foundry Luna + `web_search` → in-app report → apply to rows.
+8. **Confirm** — accept/edit/skip → optional learn mapping.
+9. **Import** — dry-run summary → commit to YNAB (idempotent) → job complete; delete/TTL blob.
 
-Sequence detail for non-trivial flows will be added when APIs are implemented (charter: one sequence diagram per non-trivial API/async flow). Until then, see [container diagram](diagrams/c4-containers.svg).
+Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.svg) · [paid merchant web search](diagrams/sequence-merchant-web-search.svg).
 
 ## Security Concerns
 
@@ -123,13 +137,13 @@ Sequence detail for non-trivial flows will be added when APIs are implemented (c
 
 | Pillar | Meaning for this system |
 | --- | --- |
-| **Confidentiality** | Statement contents, YNAB tokens, and AI prompts stay tenant-isolated; AI sees memo/amount/date + payee names — not full account numbers when stripable. |
+| **Confidentiality** | Statement contents, YNAB tokens, and AI prompts stay tenant-isolated. Free Luna sees memo/amount/date + payee names — not full account numbers when stripable. Paid web search may send a redacted merchant query to Foundry web search. |
 | **Integrity** | Deterministic parse; AI cannot write to YNAB without human confirm; idempotent imports; audit of AI runs. |
-| **Availability** | Single-region cheap SKUs OK for v1; hard AI quotas protect shared Foundry budget from noisy neighbors. |
+| **Availability** | Single-region cheap SKUs OK for v1; hard Luna and web-search quotas protect shared Foundry budget from noisy neighbors. |
 
 ### AuthN / AuthZ
 
-- App AuthN: one sign-in provider (choice TBD).
+- App AuthN: Entra External ID.
 - YNAB: per-user OAuth; revoke on disconnect.
 - AuthZ: every row scoped by `user_id` / `tenant_id`; no cross-tenant access in data layer (optional Postgres RLS later).
 
@@ -148,7 +162,8 @@ Sequence detail for non-trivial flows will be added when APIs are implemented (c
 - Malicious XLS (DoS / unsafe parse) — size/row caps; safe parsers; isolate parse worker.
 - Prompt injection via memo — treat memos as untrusted; plugin allowlists; model cannot choose arbitrary HTTP.
 - Token theft — encrypt, short sessions, disconnect audit.
-- Cost abuse — hard per-user monthly AI caps + max unknowns per import.
+- Cost abuse — hard per-user monthly Luna caps, paid web-search credits, max unknowns per import.
+- Web-search egress — redacted merchant query; results untrusted; no registry scrape.
 - GDPR — export/delete account; published statement retention.
 
 ### Threat view (headline flows)
@@ -156,13 +171,14 @@ Sequence detail for non-trivial flows will be added when APIs are implemented (c
 | Flow | Assets | What can go wrong | Mitigation |
 | --- | --- | --- | --- |
 | Upload/parse | Statement file, PII in memos | Malware/DoS, over-retention | Caps, safe parse, short TTL, encrypt at rest |
-| AI suggest | Memos, payee list, Foundry spend | Injection, data egress, cost runaway | Grounding + allowlisted plugins; Content Safety; hard quotas |
+| Luna suggest | Memos, payee list, Foundry spend | Injection, data egress, cost runaway | Grounding + allowlisted plugins; Content Safety; hard quotas; no web on free |
+| Paid web search | Merchant query, Foundry + search spend | Memo leakage, untrusted web results, cost runaway | User-initiated only; redact query; treat results as untrusted; credit meter |
 | YNAB import | OAuth token, budget data | Token theft, duplicate posts | Encrypt tokens; idempotent import; human confirm for AI rows |
 
 ### Fitness checks
 
 - CI: build + test + static analysis once code exists (charter).
-- Meter every AI call with `user_id`, tokens, estimated cost.
+- Meter every AI call with `user_id`, tokens, whether web search ran, estimated cost.
 - Quotas enforced server-side (soft warn ~80%, hard block 100%).
 
 ## COGS
@@ -172,8 +188,9 @@ Order-of-magnitude for tens of users (see [ADR 0007](adr/0007-pricing-trial-and-
 | Cost driver | Notes |
 | --- | --- |
 | Azure compute/storage/DB | Prefer F1 / consumption / free-trial SKUs for first deploy |
-| Azure OpenAI / Foundry | **Not** $0 beyond credits — primary variable cost; hard suggestion caps |
+| Azure AI Foundry `gpt-6-luna` | **Not** $0 beyond credits — free-tier variable cost; hard suggestion caps |
+| Foundry `web_search` | Paid-tier variable cost; credit-metered per unique merchant |
 | Key Vault + App Insights | Small; keep retention low |
 | Stripe fees (v1.1) | Standard SaaS processing |
 
-**Commercial direction (Accepted):** short trial → paid personal plan with **included** AI suggestion quota; rule/fuzzy match included. **Exact** price and cap numbers remain **Proposed** until pricing freeze (recommendation currently ~€4.90/mo with included monthly suggestions; Stripe in v1.1).
+**Commercial direction (Accepted):** free import bridge + matcher + capped Luna with **no web**; paid adds merchant web search. Rule/fuzzy match included. **Exact** Luna cap *N*, paid price, and credit price remain **Proposed** until pricing freeze ([ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)). Stripe in v1.1.

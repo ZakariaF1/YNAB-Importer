@@ -34,7 +34,8 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0004](0004-logical-multi-tenancy.md) | Logical multi-tenancy (shared DB) | Accepted |
 | [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard monthly caps | Accepted (cap N Proposed) |
 | [0006](0006-categories-via-ynab-payee-defaults.md) | Categories via YNAB payee defaults | Accepted |
-| [0007](0007-pricing-trial-and-stripe-phasing.md) | Trial → paid personal; Stripe in v1.1 | Accepted direction; price/quota figures Proposed |
+| [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / paid web search; Stripe in v1.1 | Accepted direction; price/quota figures Proposed |
+| [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna; free no web; paid merchant web search | Accepted (cap/credit figures Proposed) |
 
 ## How to add one
 

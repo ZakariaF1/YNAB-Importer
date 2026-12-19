@@ -1,6 +1,6 @@
 # Sequence — import preview and confirm
 
-Import path: upload → parse → matcher → preview unmatched merchants → select merchants for Free AI Searches, or enable default-off automatic Luna after the warning → review each row with Approve, Edit, or One-off → YNAB commit. Web search is the other sequence.
+Import path: upload → parse → matcher → preview unmatched merchants → select merchants for Luna searches, or enable default-off automatic Luna after the warning → review each row with Approve, Edit, or One-off → YNAB commit. Selected merchants can also spend web-search credits. Both actions call gpt-6-luna.
 
 ```mermaid
 sequenceDiagram
@@ -22,7 +22,7 @@ sequenceDiagram
         UI-->>User: Warn: no web, spends Luna balance, one batch
         UI->>API: Request Luna for one batch
     else User selects unmatched merchants
-        User->>UI: Select merchants and request Free AI Searches
+        User->>UI: Select merchants and request Luna searches
         UI->>API: POST selected merchants
     end
     API->>DB: Check Luna balance and saved batch size

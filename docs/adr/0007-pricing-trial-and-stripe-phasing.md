@@ -5,7 +5,7 @@
 
 ## Context
 
-Early scale is tens of users. Pure usage-only AI billing is poor UX for a monthly utility. The free product is the statement → YNAB bridge plus a learned matcher. Free AI is capped Foundry Luna with no web tool. Paid saves research time with merchant web search ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). Billing provider can wait until entitlements exist.
+Early scale is tens of users. Pure usage-only AI billing is poor UX for a monthly utility. The free product is the statement → YNAB bridge plus a learned matcher. Both AI actions call Foundry `gpt-6-luna`. The Luna balance buys no-web suggest. Web-search credits buy the same model with `web_search` ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). Until Stripe, the one-time web-search credits are an allowance, not a paid checkout. After Stripe, paid adds further web-search credits. Billing provider can wait until entitlements exist.
 
 The 2026-12-05 “short trial → paid personal including AI suggestions” sketch is superseded as the commercial *shape*. Exact prices remain Proposed. The Proposed free Luna allowance starts at **200** unique unmatched merchants, no web. Unused Luna credits carry forward. When a new month starts below **50**, the balance is set to **50**, and later months refill to **50**. One Luna request uses the user’s batch size, default **10**, range **10–50**. Until Stripe, each allowlisted user also gets a Proposed **one-time 10** web-search credits.
 
@@ -14,7 +14,7 @@ The 2026-12-05 “short trial → paid personal including AI suggestions” sket
 ### Accepted
 
 - **Monetization shape:** **free** import bridge + matcher + limited Luna suggests with **no web**. For selected merchants the user may instead spend web-search credits. After Stripe, **paid** adds further web-search credits.
-- Every user keeps the no-web Luna path. Web search is an extra meter, not a replacement. Choosing web search spends the web-search credit, not also a Luna credit.
+- Every user keeps the no-web Luna path. Selecting merchants can spend either meter. Web search is an extra meter, not a replacement. Choosing web search spends the web-search credit, not also a Luna credit. Both actions call `gpt-6-luna`.
 - Luna requests are user-triggered: select unmatched merchants, or an automatic Luna toggle that is **off by default** ([ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
 - **v1:** logical multi-tenant + hard AI caps; free Luna and web search both ship. **Allowlist/waitlist** OK — **no** requirement to ship Stripe in v1. Each allowlisted user may spend the no-web Luna balance or the one-time web-search credits. Those meters stay separate.
 - **v1.1:** **Stripe** Checkout + Customer Portal; webhook-driven entitlements; optional web-search top-up SKU.
@@ -46,6 +46,6 @@ The 2026-12-05 “short trial → paid personal including AI suggestions” sket
 
 ## Consequences
 
-- Product and FinOps share Postgres meter tables for Luna suggests and web-search credits. A paid merchant credit is one unique merchant. Azure web-search cost follows `tool_usage.web_search.num_requests`.
+- Product and FinOps share Postgres meter tables for Luna suggests and web-search credits. A web-search credit is one unique merchant. Azure web-search cost follows `tool_usage.web_search.num_requests`.
 - Marketing may say “from a few euros” only after freeze; docs must label TBD figures as Proposed, including Luna **200** / **50**, batch **10–50**, and the one-time **10** web-search credits.
 - Entitlement checks land in v1 as quota counters even before Stripe.

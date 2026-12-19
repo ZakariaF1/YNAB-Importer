@@ -32,10 +32,10 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md) | .NET + Microsoft Agent Framework + Azure AI Foundry | Accepted |
 | [0003](0003-azure-only-hosting.md) | Azure-only hosting | Accepted |
 | [0004](0004-logical-multi-tenancy.md) | Logical multi-tenancy (shared DB) | Accepted |
-| [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard Luna caps | Accepted (Luna 200 start, 50 refill, batch 10–50 Proposed) |
+| [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard Luna caps | Accepted |
 | [0006](0006-categories-via-ynab-payee-defaults.md) | Categories via YNAB payee defaults | Accepted |
-| [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / web search; Stripe in v1.1 | Accepted direction; price/quota figures Proposed |
-| [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna for no-web suggest and merchant web search | Accepted (Luna 200 / 50 and one-time 10 web credits Proposed) |
+| [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / web search; Stripe in v1.1 | Accepted v1 quotas; paid € and later credit price Proposed |
+| [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna for no-web suggest and merchant web search | Accepted |
 
 ## How to add one
 

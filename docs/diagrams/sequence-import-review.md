@@ -36,7 +36,7 @@ sequenceDiagram
         API-->>UI: Luna balance empty; web search if credits remain, or manual map
     end
     API-->>UI: Preview with suggestions
-    User->>UI: Approve, edit, or one-off; payee required
+    User->>UI: Approve, edit, or one-off; high confidence prefills payee, otherwise payee required
     UI->>API: Confirm decisions
     API->>DB: Save payee_rules only for Approve
     API->>YNAB: Commit transactions

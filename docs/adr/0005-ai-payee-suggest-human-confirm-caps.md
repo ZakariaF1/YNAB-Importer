@@ -1,7 +1,7 @@
 # ADR 0005 — AI payee suggest with human confirm and hard Luna caps
 
-**Status:** Accepted (direction and controls); **Proposed** for Luna starting balance **200**, standing refill **50**, Luna batch default **10** and range **10–50**, and the high-confidence prefill cutoff  
-**Date:** 2026-12-05 (Europe/Bucharest); amended 2026-12-19
+**Status:** Accepted  
+**Date:** 2026-12-05 (Europe/Bucharest); amended 2026-12-19; quota figures and high-only prefill frozen 2026-12-19
 
 ## Context
 
@@ -17,15 +17,15 @@ A new user may use only part of a large first allowance. Cutting a leftover such
 2. **Unknowns (no-web Luna):** Foundry **gpt-6-luna** via Microsoft Agent Framework **suggest-only**, **no web-search tool**; suggestions grounded on the user’s payee list. The user may select merchants and spend the Luna balance, or leave automatic Luna off and map leftovers by hand ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). Every user keeps this no-web Luna path.
 3. **Unknowns (web search):** the same Foundry **gpt-6-luna** deployment, with Foundry `web_search` enabled. The user selects the merchants. Still suggest-only from the user’s payee list; still human confirm. Web search is never auto-run. Choosing web search spends the web-search credit meter only. Until Stripe those credits are a one-time allowance, not a checkout. The Luna batch size does not apply.
 4. **Human confirm:** no auto-commit of AI suggestions to YNAB in v1. The automatic toggle starts one no-web Luna batch. It does not approve the import. Review is required before commit even when the user maps by hand. A prefilled payee is still a suggestion.
-5. **Luna balance (Proposed):** a new account starts with **200** unique unmatched merchant credits, no web tool. Unused Luna credits carry into the next month. While the balance is **50 or more**, a new month neither adds credits nor cuts the balance down to **50**. When a new month starts and the balance is **below 50**, the balance is set to **50**. After that first top-up, later months refill to **50**. Unused credits from that standing **50** do not stack. Soft warn when the remaining balance is low; hard block at **0**. Server-enforced. Exact **200** and **50** stay **Proposed** until pricing freeze (see [ADR 0007](0007-pricing-trial-and-stripe-phasing.md)). When the balance is **0**, the user maps by hand or uses a remaining web-search credit.
+5. **Luna balance (Accepted):** a new account starts with **200** unique unmatched merchant credits, no web tool. Unused Luna credits carry into the next month. While the balance is **50 or more**, a new month neither adds credits nor cuts the balance down to **50**. When a new month starts and the balance is **below 50**, the balance is set to **50**. After that first top-up, later months refill to **50**. Unused credits from that standing **50** do not stack. Soft warn when the remaining balance is low; hard block at **0**. Server-enforced. When the balance is **0**, the user maps by hand or uses a remaining web-search credit. Paid € stays open in [ADR 0007](0007-pricing-trial-and-stripe-phasing.md).
 6. **UI trigger (Accepted):** after match, the preview shows unmatched merchants.
    - Automatic Luna suggest off: the user selects merchants and requests **Luna searches**, which spend the Luna balance, or selects merchants and requests **Web searches**, which spend web-search credits. Both calls use `gpt-6-luna`.
    - Automatic Luna suggest on: one no-web Luna batch runs, then stops. Leftover unmatched merchants return to the two manual actions.
    - The user may also map by hand.
    - The automatic Luna toggle is **off by default**. Turning it on shows a warning: Luna runs with no web search, it spends the Luna balance, and this request can use up to the current batch size or the remaining balance, whichever is smaller.
-7. **Luna batch (Proposed):** one Luna request, manual or automatic, sends at most the user’s batch size. Default **10**. The user may set **10** to **50**. The setting is saved per user. One request uses the smallest of the batch size, the remaining Luna balance, and the merchants in that request. After the batch, leftover unmatched merchants stay on the preview.
+7. **Luna batch (Accepted):** one Luna request, manual or automatic, sends at most the user’s batch size. Default **10**. The user may set **10** to **50**. The setting is saved per user. One request uses the smallest of the batch size, the remaining Luna balance, and the merchants in that request. After the batch, leftover unmatched merchants stay on the preview.
 8. **Review row (Accepted):** each suggested row shows the AI result, an editable merchant string, and an editable payee dropdown from the user’s YNAB payees.
-   - High confidence, cutoff **Proposed**: prefill the payee dropdown. Lower confidence or no usable suggestion: leave the dropdown empty and require a payee before commit.
+   - Confidence is `high`, `medium`, or `low`. Prefill the payee dropdown only when confidence is `high`. `medium`, `low`, or no usable suggestion leaves the dropdown empty and requires a payee before commit. A prefilled payee still needs Approve, Edit, or One-off.
    - The merchant string is prefilled and editable. It must appear in that row’s memo. A very short string such as `SRL` or `POS` warns, because it can match unrelated merchants. The memo highlights the included string.
    - **Approve suggestion** uses the payee on the row and saves the merchant string and payee to `payee_rules`.
    - **Edit suggestion** changes the payee. Approving the edited payee saves that rule.
@@ -49,7 +49,9 @@ A new user may use only part of a large first allowance. Cutting a leftover such
 | **H. Fixed 250 Luna credits every month, unused expire** | Simple monthly cap. | Rejected. A first import can need a larger allowance, and a later month does not need 250 once rules exist. Unused first credits should carry forward. |
 | **I. Reset a leftover balance down to 50 at the next month** | Moves every user onto the standing cap quickly. | Rejected. A user who still has 150 would lose credits already granted. |
 | **J. Fixed Luna batch of 50, or a batch setting that also limits web search** | One request size for every AI action. | Rejected. The default batch stays 10 so one click cannot spend a large share of the balance. The user may raise it to 50. Web search stays select-only and uses its own credit meter. |
-| **K. Rules first, Luna suggest-only, human confirm, carried Luna balance, batch size, multi-select plus default-off automatic Luna** | Keeps AI as enrichment, not the pipeline. Caps the real cost risk in D. | **Chosen.** Review UI is required. Free Luna has no web tool. For a selected merchant the user chooses Luna or web search. Web search spends its own credit meter in ADR 0008. Proposed figures: starting Luna balance **200**, standing refill **50**, batch default **10** and range **10–50**. |
+| **K. Rules first, Luna suggest-only, human confirm, carried Luna balance, batch size, multi-select plus default-off automatic Luna** | Keeps AI as enrichment, not the pipeline. Caps the real cost risk in D. | **Chosen.** Review UI is required. Free Luna has no web tool. For a selected merchant the user chooses Luna or web search. Web search spends its own credit meter in ADR 0008. Frozen figures: starting Luna balance **200**, standing refill **50**, batch default **10** and range **10–50**. |
+| **L. Prefill the payee on high or medium confidence** | Fewer empty dropdowns on a first import. | Rejected. Only `high` prefills. Medium is not sure enough to fill a budget payee, even though the user can still approve. |
+| **M. Prefill only when confidence is high** | Matches the earlier review rule: high confidence fills the dropdown; anything lower stays empty and required. | **Chosen.** Prefill is a suggestion. Approve, Edit, or One-off is still required. |
 
 ## Consequences
 

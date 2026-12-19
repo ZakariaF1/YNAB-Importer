@@ -29,7 +29,7 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-statement-upload-not-bank-automation.md) | Statement upload, not bank automation | Accepted |
-| [0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md) | .NET + Semantic Kernel + Azure AI Foundry | Accepted |
+| [0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md) | .NET + Microsoft Agent Framework + Azure AI Foundry | Accepted |
 | [0003](0003-azure-only-hosting.md) | Azure-only hosting | Accepted |
 | [0004](0004-logical-multi-tenancy.md) | Logical multi-tenancy (shared DB) | Accepted |
 | [0005](0005-ai-payee-suggest-human-confirm-caps.md) | AI payee suggest + human confirm + hard monthly caps | Accepted (Luna cap 50 Proposed) |

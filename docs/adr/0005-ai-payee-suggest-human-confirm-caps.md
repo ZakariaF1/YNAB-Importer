@@ -12,13 +12,13 @@ A first import can leave many unmatched merchants. Luna must stay capped, and th
 ## Decision
 
 1. **Match order:** exact/fuzzy match to the user’s **saved YNAB payees** (and learned rules) first — **no AI cost**.
-2. **Unknowns (free):** Foundry **gpt-6-luna** via Semantic Kernel **suggest-only**, **no web-search tool**; suggestions grounded on the user’s payee list. User may also map leftovers by hand ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). Paid users keep this no-web Luna path.
+2. **Unknowns (free):** Foundry **gpt-6-luna** via Microsoft Agent Framework **suggest-only**, **no web-search tool**; suggestions grounded on the user’s payee list. User may also map leftovers by hand ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). Paid users keep this no-web Luna path.
 3. **Unknowns (paid):** optional user-initiated merchant web-search report; still suggest-only from the user’s payee list; still human confirm. Web search is never auto-run.
 4. **Human confirm:** no auto-commit of AI suggestions to YNAB in v1 (optional “auto-approve high confidence” only if later added, default **off**). Review is required before commit even when the user maps by hand.
 5. **Hard per-user monthly Luna cap:** Proposed **50 unique unmatched merchants / month**, no web tool. Server-enforced; soft warn ≈80%, hard block at 100%. Exact **50** stays **Proposed** until pricing freeze (see [ADR 0007](0007-pricing-trial-and-stripe-phasing.md)). When the cap is hit, the user maps by hand.
 6. **UI trigger (Accepted):** after match, the preview shows unmatched merchants. The user may **multi-select** merchants and request Luna suggest. An **auto-suggest unmatched merchants with Luna** toggle exists and is **off by default**. Auto-suggest runs no-web Luna only, and only while monthly and per-import quota remain.
 7. Also cap **max unique unmatched merchants sent to Luna per import** so one batch cannot burn the month. Exact per-import figure is **Proposed**; it cannot exceed remaining monthly Luna quota. The old order-of-magnitude 50 example was a per-import cap; **50** is now the Proposed **monthly** Luna figure, so the per-import cap must be set separately.
-8. Meter each Foundry/SK suggest call with `user_id`, tokens, latency, outcome, and whether web search ran; failed provider errors should not consume quota (or refund on failure).
+8. Meter each Foundry / Agent Framework suggest call with `user_id`, tokens, latency, outcome, and whether web search ran; failed provider errors should not consume quota (or refund on failure).
 9. Count **1** against the free Luna cap when a no-web suggest runs for one **unique unmatched merchant**, whether the user multi-selected it or the auto-suggest toggle requested it. Several rows of the same merchant in one import count once. Exact/fuzzy/rule matches count **0**. Paid web search is a separate credit meter, per unique merchant.
 
 ## Alternatives

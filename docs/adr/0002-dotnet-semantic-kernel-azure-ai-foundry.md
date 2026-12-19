@@ -15,10 +15,10 @@ The 2026-12-05 lock named **Semantic Kernel**. There is still no application cod
 - In-app AI orchestration: **Microsoft Agent Framework** (custom tools / lightweight payee agent). Semantic Kernel is superseded for this greenfield app.
 - Agent host: the **ASP.NET importer API**. Agent Framework is a .NET library. Instructions, tool choice, and tool implementations live in that application code. The code is edited in an editor such as VS Code. Production runs the deployed API.
 - Model hosting and governance: **Azure AI Foundry** (not raw chat-only / ad-hoc OpenAI keys as the primary path).
-- Production model: deploy Foundry **`gpt-6-luna`** ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). The 2026-12-05 `gpt-4o-mini` name is superseded. Foundry hosts the model and, on the paid path, `web_search`. The API calls that deployment.
+- Production model: deploy Foundry **`gpt-6-luna`** ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)). The 2026-12-05 `gpt-4o-mini` name is superseded. Foundry hosts the model and, when the user chooses web search, `web_search`. The API calls that deployment.
 - Traces: export Agent Framework telemetry to the **Azure Application Insights** resource connected to the Foundry project. Foundry Observability and the playground read that resource. Playground traces are for spike and test runs. Production user calls appear there only after the API exports them. Logging rules stay in the [ARD](../ard.md).
 - Domain transforms stay framework-agnostic behind ports; Agent Framework calls them as tools where appropriate.
-- Paid merchant search stays Foundry `web_search`, which Microsoft documents as powered by Web IQ. Direct Web IQ APIs are not a second v1 search path ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)).
+- Merchant web search stays Foundry `web_search`, which Microsoft documents as powered by Web IQ. Direct Web IQ APIs are not a second v1 search path ([ADR 0008](0008-foundry-luna-free-paid-web-search.md)).
 
 ## Alternatives
 
@@ -35,6 +35,6 @@ The 2026-12-05 lock named **Semantic Kernel**. There is still no application cod
 
 - Port or reimplement transform logic in .NET (or shared contracts); do not force Agent Framework into XLS parse, YNAB HTTP, or auth.
 - Foundry usage is a real COGS line — pair with hard AI quotas ([ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
-- AI-103 demo path: Foundry `gpt-6-luna` + Agent Framework tool + human confirm + telemetry. Free calls omit web search; paid merchant reports enable Foundry `web_search`.
+- AI-103 demo path: Foundry `gpt-6-luna` + Agent Framework tool + human confirm + telemetry. Luna calls omit web search; user-chosen merchant reports enable Foundry `web_search`.
 - Deploy `gpt-6-luna` in the Foundry project. Put agent instructions and tool usage in the importer code. The deployed ASP.NET API runs that code.
 - Spike before build: Agent Framework + Foundry `gpt-6-luna`, and Luna + `web_search`, against a fixture statement and sandbox YNAB. Confirm the .NET API exports traces to the Foundry project’s Application Insights resource, and that Foundry Observability shows them with content recording off.

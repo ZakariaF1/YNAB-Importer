@@ -15,7 +15,7 @@ C4Container
     }
 
     System_Ext(ynab, "YNAB API", "OAuth + import")
-    System_Ext(foundry, "Azure AI Foundry", "gpt-6-luna · free no web · paid web_search")
+    System_Ext(foundry, "Azure AI Foundry", "gpt-6-luna · Luna no web · user-chosen web_search")
     System_Ext(idp, "Entra External ID", "Sign-in / AuthN")
 
     Rel(user, web, "HTTPS")
@@ -24,6 +24,6 @@ C4Container
     Rel(api, blob, "Store / delete statements")
     Rel(api, kv, "Secrets")
     Rel(api, ynab, "OAuth + API")
-    Rel(api, foundry, "Luna suggest; paid web search")
+    Rel(api, foundry, "Luna suggest; user-chosen web search")
     Rel(api, idp, "AuthN")
 ```

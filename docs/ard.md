@@ -24,7 +24,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 - Bank login, Playwright, credential storage, or scheduled bank sync ([ADR 0001](adr/0001-statement-upload-not-bank-automation.md))
 - Company/firm budgeting workflows
 - “AI budget concierge,” advice, or wallet reminders
-- Inventing categories in-app ([ADR 0006](adr/0006-categories-via-ynab-payee-defaults.md))
+- Inventing categories in-app. The user owns correct payee rename and categorization settings in YNAB ([ADR 0006](adr/0006-categories-via-ynab-payee-defaults.md))
 - Billing provider in v1 (Stripe/Paddle targeted for v1.1; [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md))
 - Schema/DB-per-customer or Azure-tenant-per-customer isolation ([ADR 0004](adr/0004-logical-multi-tenancy.md))
 - Foundry file-search RAG, lista-firme / listafirme scrape, scheduled or email-delivered merchant research ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md))
@@ -39,7 +39,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules.
 4. Unknowns → user multi-selects unmatched merchants, or turns on the default-off Luna auto-suggest toggle. Capped Foundry **gpt-6-luna** suggest via Semantic Kernel, grounded on the payee list, **no web tool**. User may also map leftovers by hand. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md)).
 5. **Paid (phase still open for v1 vs later):** user multi-selects unmatched merchants and generates an in-app Foundry web-search report; applies payees onto preview rows. Web search is never auto-run ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
-6. Idempotent import; YNAB applies default categories for known payees.
+6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
 7. Per-user learned keyword→payee rules only after explicit accept; Proposed monthly Luna cap **50 unique merchants**; paid web-search credits per unique merchant.
 
 Stack and hosting: **.NET + Semantic Kernel + Azure AI Foundry gpt-6-luna**, Azure-only ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).

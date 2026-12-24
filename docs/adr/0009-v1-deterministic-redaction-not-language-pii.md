@@ -1,7 +1,7 @@
 # ADR 0009 — v1 deterministic redaction; Azure Language PII later
 
 **Status:** Accepted  
-**Date:** 2026-12-24 (Europe/Bucharest)
+**Date:** 2026-12-24 (Europe/Bucharest); review-row reason recorded 2026-12-24
 
 ## Context
 
@@ -14,7 +14,7 @@ v1 needs a redaction rule that coding can implement. Adding Azure Language, spee
 ## Decision
 
 1. **v1 redaction is deterministic and lives in the ASP.NET API.** Content Safety still runs on the original memo. If the memo is allowed, the API strips IBANs, account-number-like identifiers, emails, phones, and Romania personal numeric codes from the outbound Luna or web-search payload. The model does not choose the redaction tool.
-2. **The review row keeps the original memo.** Redaction applies only to text sent to Foundry or web search. The user still sees the bank memo when approving a payee.
+2. **The review row keeps the original memo.** Redaction applies only to text sent to Foundry or web search. The user still sees the bank memo when approving a payee. The original memo is how the user maps a transfer between their own accounts, or a transaction from a family member, to the right YNAB payee. A redacted review memo would hide the names and transfer text that mapping needs. A later Azure Language PII update still applies only to outbound AI and web-search payloads, unless a later ADR says otherwise.
 3. **Web search sends a merchant query, not the full memo.** After the identifier strip, the query keeps merchant and organization text. Do not strip organization or merchant names, or the search query disappears. Sending the merchant query keeps transfer-memo person names out of web search without a name detector.
 4. **Luna payloads strip account identifiers.** Person names may remain on a Luna payload when the memo needs them for a payee suggestion. They still stay out of logs. Catching names that a pattern strip misses is part of the later Azure Language PII check.
 5. **Azure Language PII detection is out of v1.** A later update may replace or strengthen the deterministic strip, after a check on anonymized ING memos. That later work belongs with the guardrail and threat-model pass.
@@ -32,7 +32,7 @@ v1 needs a redaction rule that coding can implement. Adding Azure Language, spee
 
 ## Consequences
 
-- Parse, match, and the review UI keep the original memo. Only the outbound AI and web-search payloads are redacted.
+- Parse, match, and the review UI keep the original memo. Only the outbound AI and web-search payloads are redacted. The user uses that original memo to map transfers between their own accounts and transactions from family members.
 - Content Safety stays a separate check. Redaction does not replace harm or prompt-attack filtering.
 - A later Azure Language PII update needs its own check on anonymized ING memos and a superseding note if it replaces the deterministic strip.
 - Logs still must not store full memos, raw prompts, or full web-search payloads ([ARD](../ard.md)).

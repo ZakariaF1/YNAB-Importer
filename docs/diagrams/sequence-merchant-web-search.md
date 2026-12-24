@@ -1,6 +1,6 @@
 # Sequence — merchant web search
 
-The user selects unmatched merchants and may request an in-app report from the same Foundry gpt-6-luna deployment with web search enabled. That choice spends a web-search credit, not also a Luna credit. Until Stripe the allowance is a one-time 10, not a paid checkout. Confirm is still required before YNAB commit. Web search never auto-runs.
+The user selects unmatched merchants and may request an in-app report from the same Foundry gpt-6-luna deployment with web search enabled. Content Safety runs on the original memo. The outbound query is merchant text after the identifier strip, not the full memo. That choice spends a web-search credit, not also a Luna credit. Until Stripe the allowance is a one-time 10, not a paid checkout. Confirm is still required before YNAB commit. Web search never auto-runs.
 
 ```mermaid
 sequenceDiagram
@@ -18,6 +18,8 @@ sequenceDiagram
         API-->>UI: Web search stops; Luna or manual map continue
     else Credits available
         loop Each unique merchant
+            API->>API: Content Safety on original memo
+            API->>API: Build merchant query and strip identifiers
             API->>Foundry: Luna + web_search
             Foundry-->>API: Merchant findings + suggested YNAB payee
         end

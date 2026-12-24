@@ -36,6 +36,7 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0006](0006-categories-via-ynab-payee-defaults.md) | Categories via YNAB payee defaults | Accepted |
 | [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / web search; Stripe in v1.1 | Accepted v1 quotas; paid € and later credit price Proposed |
 | [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna for no-web suggest and merchant web search | Accepted |
+| [0009](0009-v1-deterministic-redaction-not-language-pii.md) | v1 deterministic redaction; Azure Language PII later | Accepted |
 
 ## How to add one
 

@@ -1,7 +1,7 @@
 # Architecture Requirements Document — YNAB Statement Importer
 
 **Status:** Target architecture (docs current; no production deploy yet)  
-**Date:** 2026-12-19 (Europe/Bucharest)  
+**Date:** 2026-12-24 (Europe/Bucharest)  
 **Related:** [ADR index](adr/README.md) · [Diagrams](diagrams/) · [Engineering charter](engineering-charter.md)
 
 This ARD describes the **intended** public product architecture. Sections that would describe live production are marked accordingly until the app ships. Application code still waits for explicit `GO TO CODE`; architecture docs are kept current as decisions lock.
@@ -29,6 +29,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 - Schema/DB-per-customer or Azure-tenant-per-customer isolation ([ADR 0004](adr/0004-logical-multi-tenancy.md))
 - Foundry file-search RAG, lista-firme / listafirme scrape, scheduled or email-delivered merchant research ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md))
 - Creating new YNAB payees via AI
+- Azure Language PII detection, Language MCP, named entity recognition, speech, Voice Live, and Azure Translator ([ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md))
 
 ## Proposed Approach
 
@@ -37,8 +38,8 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 1. User signs in and connects YNAB via OAuth; selects personal budget + account.
 2. User uploads a supported statement file to object storage (short TTL, encrypted at rest).
 3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules.
-4. Unknowns → user selects unmatched merchants and chooses no-web Luna or web search, or turns on the default-off automatic Luna toggle after the warning. No-web Luna is a capped Foundry **gpt-6-luna** suggest via Microsoft Agent Framework, grounded on the payee list, **no web tool**. One Luna request respects the saved batch size. User may also map leftovers by hand. Each suggested row offers Approve, Edit, or One-off. Confidence `high` prefills the payee dropdown; `medium`, `low`, or no usable suggestion leaves it empty and required. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md)).
-5. **Web search (v1):** the user selects unmatched merchants and may choose an in-app Foundry web-search report instead of no-web Luna, then reviews payees on preview rows. Web search is never auto-run. Until Stripe in v1.1, each allowlisted user has a one-time 10 web-search credits ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md)).
+4. Unknowns → user selects unmatched merchants and chooses no-web Luna or web search, or turns on the default-off automatic Luna toggle after the warning. The review row keeps the original memo. Content Safety runs on that memo. If it is allowed, the API strips identifiers from the outbound Luna payload. No-web Luna is a capped Foundry **gpt-6-luna** suggest via Microsoft Agent Framework, grounded on the payee list, **no web tool**. One Luna request respects the saved batch size. User may also map leftovers by hand. Each suggested row offers Approve, Edit, or One-off. Confidence `high` prefills the payee dropdown; `medium`, `low`, or no usable suggestion leaves it empty and required. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md), [ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)).
+5. **Web search (v1):** the user selects unmatched merchants and may choose an in-app Foundry web-search report instead of no-web Luna, then reviews payees on preview rows. The outbound query is the merchant text after the identifier strip, not the full memo. Web search is never auto-run. Until Stripe in v1.1, each allowlisted user has a one-time 10 web-search credits ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md), [ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)).
 6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
 7. Per-user learned merchant-string→payee rules only after Approve; Luna starting balance **200**; standing refill **50**; batch **10–50**; one-time **10** web-search credits. One-off does not save the rule.
 
@@ -56,11 +57,11 @@ Stack and hosting: **.NET + Microsoft Agent Framework in the ASP.NET API + Azure
 
 ![Sequence — import preview and confirm](diagrams/sequence-import-review.svg)
 
-*No-web Luna path: upload → parse → match → preview → select merchants or one default-off automatic Luna batch → Approve / Edit / One-off → YNAB commit. Selected merchants can also spend web-search credits.*
+*No-web Luna path: upload → parse → match → preview → select merchants or one default-off automatic Luna batch → Content Safety and identifier strip → Approve / Edit / One-off → YNAB commit. Selected merchants can also spend web-search credits.*
 
 ![Sequence — merchant web search](diagrams/sequence-merchant-web-search.svg)
 
-*Web-search path: select unmatched merchants → spend web-search credits → Foundry gpt-6-luna + web search → in-app report → Approve / Edit / One-off. Confirm still required.*
+*Web-search path: select unmatched merchants → Content Safety and merchant-query strip → spend web-search credits → Foundry gpt-6-luna + web search → in-app report → Approve / Edit / One-off. Confirm still required.*
 
 Sources: [diagrams README](diagrams/README.md).
 
@@ -71,7 +72,7 @@ Sources: [diagrams README](diagrams/README.md).
 | **Web UI** | Upload, preview/review table, merchant multi-select, Luna searches, Web searches, saved Luna batch size, default-off automatic Luna toggle with an enable warning, editable merchant string and payee, high-confidence prefill, Approve / Edit / One-off, merchant web-search report, dry-run vs commit, job history. Thin presentation. |
 | **API / application host** | Auth sessions, YNAB OAuth client, import jobs, Luna and web-search quotas, orchestration. Runs the Agent Framework payee agent: instructions and tools live in this code. Composition root for ports/adapters. |
 | **Ingestion / parse workers** | Validate uploads; safe parse of XLS/CSV into `TransactionDraft`; no AI. |
-| **Enrichment (rules + Agent Framework)** | Rule/fuzzy match first; no-web Luna suggest for selected or automatically suggested leftovers, within the Luna balance and batch size; user-chosen web-search report against the separate credit meter; tools (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). |
+| **Enrichment (rules + Agent Framework)** | Rule/fuzzy match first; no-web Luna suggest for selected or automatically suggested leftovers, within the Luna balance and batch size; user-chosen web-search report against the separate credit meter; tools (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). Before Foundry, the API strips identifiers from outbound Luna payloads and sends web search a merchant query, not the full memo. |
 | **Import service** | Idempotent YNAB writes, flags, dry-run vs commit, job status. |
 | **Learning store** | Per-user payee rules after confirm (`learned` / `manual`). First import may start at zero rules. |
 | **Postgres (shared)** | Users, connections, jobs, drafts, rules, and the Luna / web-search meter tables that enforce quotas — keyed by `user_id` / `tenant_id`. |
@@ -122,8 +123,8 @@ High-level happy path:
 3. **Upload** — `POST` statement → virus/size checks → blob + `import_job`.
 4. **Parse** — worker produces `transaction_drafts`.
 5. **Match** — exact/fuzzy against YNAB payees + saved rules (no AI quota).
-6. **Suggest** — preview unmatched merchants. User selects merchants and chooses Luna searches or Web searches, or enables the default-off automatic Luna toggle after the warning. Both actions call `gpt-6-luna`. One no-web Luna request respects the saved batch size and counts **1** per unique merchant against the starting balance of 200 and later standing refill of 50 → UI review. Confidence `high` prefills the payee; lower confidence leaves it empty. User may map by hand.
-7. **Web search** — user-selected unmatched merchants → Foundry `gpt-6-luna` + `web_search` → in-app report → review on rows. Counts against the one-time web-search credits. Never auto-run.
+6. **Suggest** — preview unmatched merchants. User selects merchants and chooses Luna searches or Web searches, or enables the default-off automatic Luna toggle after the warning. The review row still shows the original memo. Content Safety runs on that memo. If it is allowed, the API strips IBANs, account-number-like identifiers, emails, phones, and Romania personal numeric codes from the outbound Luna payload. Both actions call `gpt-6-luna`. One no-web Luna request respects the saved batch size and counts **1** per unique merchant against the starting balance of 200 and later standing refill of 50 → UI review. Confidence `high` prefills the payee; lower confidence leaves it empty. User may map by hand.
+7. **Web search** — user-selected unmatched merchants → Content Safety on the original memo → merchant query with identifiers stripped and merchant text kept → Foundry `gpt-6-luna` + `web_search` → in-app report → review on rows. The full memo is not the search query. Counts against the one-time web-search credits. Never auto-run.
 8. **Confirm** — Approve saves the merchant string and payee; Edit then approve saves the edited payee; One-off uses the payee on this import only. A row with no payee is not written to YNAB.
 9. **Import** — dry-run summary → commit to YNAB (idempotent) → job complete; delete/TTL blob.
 
@@ -137,7 +138,7 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 
 | Pillar | Meaning for this system |
 | --- | --- |
-| **Confidentiality** | Statement contents, YNAB tokens, and AI prompts stay tenant-isolated. Luna sees memo/amount/date + payee names — not full account numbers when stripable. User-chosen web search may send a redacted merchant query to Foundry web search. |
+| **Confidentiality** | Statement contents, YNAB tokens, and AI prompts stay tenant-isolated. The review row keeps the original memo. Before Luna or web search, the API deterministically strips IBANs, account-number-like identifiers, emails, phones, and Romania personal numeric codes. Web search sends merchant text, not the full memo. Person names may remain on a Luna payload when a transfer memo needs them. Azure Language PII stays out of v1 ([ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)). |
 | **Integrity** | Deterministic parse; AI cannot write to YNAB without human confirm; idempotent imports; audit of AI runs. |
 | **Availability** | Single-region cheap SKUs OK for v1; hard Luna and web-search quotas protect shared Foundry budget from noisy neighbors. |
 
@@ -163,7 +164,7 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 - Prompt injection via memo — treat memos as untrusted; plugin allowlists; model cannot choose arbitrary HTTP.
 - Token theft — encrypt, short sessions, disconnect audit.
 - Cost abuse — Luna starting balance of 200, standing refill of 50, batch size 10–50, and one-time 10 web-search credits. Automatic Luna suggest is off by default, warns when enabled, and stops after one batch. Web search is never auto-run.
-- Web-search egress — redacted merchant query; results untrusted; no registry scrape.
+- Web-search egress — deterministically redacted merchant query; results untrusted; no registry scrape. Azure Language PII is a later option, not a v1 dependency ([ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)).
 - GDPR — export/delete account, including meters and logs; published statement and telemetry retention.
 - Log leakage — statement rows, memos, tokens, raw prompts, and full search payloads stay out of App Insights.
 
@@ -172,8 +173,8 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 | Flow | Assets | What can go wrong | Mitigation |
 | --- | --- | --- | --- |
 | Upload/parse | Statement file, PII in memos | Malware/DoS, over-retention | Caps, safe parse, short TTL, encrypt at rest |
-| Luna suggest | Memos, payee list, Foundry spend | Injection, data egress, cost runaway | Grounding + allowlisted plugins; Content Safety; starting balance 200, standing refill 50, batch 10–50; no web tool on Luna; automatic Luna off by default and warns when enabled |
-| Web search | Merchant query, Foundry + search spend | Memo leakage, untrusted web results, cost runaway | User-initiated only; redact query; treat results as untrusted; Postgres credit meter plus `tool_usage.web_search.num_requests`; one-time 10 until Stripe |
+| Luna suggest | Memos, payee list, Foundry spend | Injection, data egress, cost runaway | Content Safety on the original memo; deterministic identifier strip before Foundry; grounding + allowlisted plugins; starting balance 200, standing refill 50, batch 10–50; no web tool on Luna; automatic Luna off by default and warns when enabled |
+| Web search | Merchant query, Foundry + search spend | Memo leakage, untrusted web results, cost runaway | User-initiated only; merchant query after identifier strip; full memo not sent; treat results as untrusted; Postgres credit meter plus `tool_usage.web_search.num_requests`; one-time 10 until Stripe |
 | Logging | Memos, tokens, prompts, tenant data | PII or secrets copied into App Insights | Structured redacted logs; production debug off; Postgres remains the quota record |
 | YNAB import | OAuth token, budget data | Token theft, duplicate posts | Encrypt tokens; idempotent import; human confirm for AI rows |
 
@@ -203,6 +204,7 @@ A full logging ADR waits for the threat-model detail pass.
 - Meter every AI call in Postgres with `user_id`, tokens, web-tool flag, `num_requests` when web search ran, and estimated cost.
 - Quotas enforced server-side from those Postgres meters (soft warn ~80%, hard block 100%).
 - Application Insights traces carry the correlation ids above and none of the forbidden log fields. The spike confirms those traces are visible in Foundry Observability.
+- Outbound Luna payloads and web-search queries contain none of the v1 identifier patterns after the deterministic strip. The review row still shows the original memo.
 
 ## COGS
 

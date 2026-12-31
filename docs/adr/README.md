@@ -19,6 +19,7 @@ Skip an ADR for routine implementation details, bug fixes, or choices that belon
 | --- | --- |
 | **Proposed** | Recommended or directional; numbers or details may still change |
 | **Accepted** | Locked for v1 (or named phase); change requires a superseding ADR |
+| **Accepted for now** | Locked for the first deploy or named phase; revisit when that phase ends, without reopening a separate Accepted decision |
 | **Superseded** | Replaced by a newer ADR (link it) |
 | **Deprecated** | No longer in force; kept for history |
 
@@ -37,6 +38,7 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0007](0007-pricing-trial-and-stripe-phasing.md) | Free Luna / web search; Stripe in v1.1 | Accepted v1 quotas; paid € and later credit price Proposed |
 | [0008](0008-foundry-luna-free-paid-web-search.md) | Foundry gpt-6-luna for no-web suggest and merchant web search | Accepted |
 | [0009](0009-v1-deterministic-redaction-not-language-pii.md) | v1 deterministic redaction; Azure Language PII later | Accepted |
+| [0010](0010-poc-container-apps-and-cogs.md) | First deploy on Container Apps; proof-of-concept COGS | Accepted for now |
 
 ## How to add one
 

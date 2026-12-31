@@ -11,7 +11,7 @@ The 2026-12-05 lock named **Semantic Kernel**. There is still no application cod
 
 ## Decision
 
-- Application stack: **.NET** (ASP.NET API + chosen UI host).
+- Application stack: **.NET** (ASP.NET API + **Angular** UI). Sign-in and YNAB OAuth are in [ADR 0013](0013-entra-external-id-and-ynab-oauth.md).
 - In-app AI orchestration: **Microsoft Agent Framework** (custom tools / lightweight payee agent). Semantic Kernel is superseded for this greenfield app.
 - Agent host: the **ASP.NET importer API**. Agent Framework is a .NET library. Instructions, tool choice, and tool implementations live in that application code. The code is edited in an editor such as VS Code. Production runs the deployed API.
 - Model hosting and governance: **Azure AI Foundry** (not raw chat-only / ad-hoc OpenAI keys as the primary path).
@@ -33,7 +33,7 @@ The 2026-12-05 lock named **Semantic Kernel**. There is still no application cod
 
 ## Consequences
 
-- Port or reimplement transform logic in .NET (or shared contracts); do not force Agent Framework into XLS parse, YNAB HTTP, or auth.
+- Port or reimplement transform logic in .NET (or shared contracts); do not force Agent Framework into spreadsheet parse, YNAB HTTP, or auth.
 - Foundry usage is a real COGS line — pair with hard AI quotas ([ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
 - AI-103 demo path: Foundry `gpt-6-luna` + Agent Framework tool + human confirm + telemetry. Luna calls omit web search; user-chosen merchant reports enable Foundry `web_search`.
 - Deploy `gpt-6-luna` in the Foundry project. Put agent instructions and tool usage in the importer code. The deployed ASP.NET API runs that code.

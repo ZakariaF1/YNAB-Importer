@@ -7,7 +7,7 @@ C4Context
     Person(user, "YNAB user", "Exports bank statement; reviews payee suggestions")
     System(importer, "YNAB Statement Importer", "Upload → match/suggest payees → import to personal YNAB")
 
-    System_Ext(bank, "Bank (user-side)", "User exports XLS/CSV; no login by our system")
+    System_Ext(bank, "Bank (user-side)", "User exports ING personal xlsx; no login by our system")
     System_Ext(ynab, "YNAB API", "Budgets, accounts, payees, transactions via OAuth")
     System_Ext(foundry, "Azure AI Foundry", "gpt-6-luna suggest; user-chosen web search")
     System_Ext(idp, "Entra External ID", "Sign-in / AuthN")

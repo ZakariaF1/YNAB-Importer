@@ -44,5 +44,5 @@ Exact dollar figures stay a planning estimate. The Foundry spike replaces the AI
 - The first request after 5 minutes idle is a cold start. Two visits hours apart are two cold starts. Two visits two minutes apart share one warm session.
 - Compute for a few dozen opens a month can stay inside the Container Apps free grant. Postgres is the monthly floor when free grants are gone.
 - A later move to one warm Container Apps replica, or to App Service B1, does not require a rewrite if the app stays ordinary ASP.NET plus Angular on Azure.
-- Logging store design and retention days are not decided in this ADR. A full logging ADR still waits on the threat-model detail pass.
+- Log and meter retention days are recorded in the [ARD](../ard.md). A full logging ADR still waits on the threat-model detail pass.
 - Design patterns stay open until after the bounded-context diagram.

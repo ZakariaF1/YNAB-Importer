@@ -25,7 +25,7 @@ Accepted for the first deploy. Revisit the warm-host move if real users appear. 
    - Capped first-month AI if every new user spends the starting Luna 200 and the one-time 10 web-search credits: about **$2–6** for 10 users, about **$8–20** for 50 users.
 7. Set a resource-group budget alert at **$25** before the first deploy, and keep the Foundry budget alert from ADR 0003.
 
-Exact dollar figures stay a planning estimate. The Foundry spike replaces the AI sketch with real token counts and `tool_usage.web_search.num_requests`.
+Exact dollar figures stay a planning estimate. The calculator scenario for that check is Proposed in [ADR 0014](0014-poc-pricing-calculator-scenario.md). The Foundry spike replaces the AI sketch with real token counts and `tool_usage.web_search.num_requests`.
 
 ## Alternatives
 

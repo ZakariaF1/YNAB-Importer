@@ -214,7 +214,7 @@ Alert on Azure budget, Foundry errors, import failure rate, and a sudden jump in
 
 ## COGS
 
-First-deploy planning estimate, accepted for now 2026-12-31. List prices checked that day; confirm in the Azure calculator. See [ADR 0010](adr/0010-poc-container-apps-and-cogs.md) and [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md).
+First-deploy planning estimate, accepted for now 2026-12-31. List prices checked that day; confirm in the Azure calculator. The calculator scenario is Proposed in [ADR 0014](adr/0014-poc-pricing-calculator-scenario.md). See also [ADR 0010](adr/0010-poc-container-apps-and-cogs.md) and [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md).
 
 | Cost driver | Notes |
 | --- | --- |
@@ -226,6 +226,6 @@ First-deploy planning estimate, accepted for now 2026-12-31. List prices checked
 | Foundry `web_search` (Web IQ) | About **$0.007** per search. Until Stripe, one-time 10 searches per user. Direct Web IQ APIs are not a second v1 path. |
 | Stripe fees (v1.1) | Standard SaaS processing |
 
-**Proof-of-concept monthly floor:** about **$0–2** if Azure free grants still apply; about **$18–22** in West Europe if they do not. The same proof of concept on App Service B1 plus paid Postgres is about **$31–35**. Dollar figures stay a planning estimate until the calculator and the Foundry spike replace them.
+**Proof-of-concept monthly floor:** about **$0–2** if Azure free grants still apply; about **$18–22** in West Europe if they do not. The same proof of concept on App Service B1 plus paid Postgres is about **$31–35**. Dollar figures stay a planning estimate until the calculator and the Foundry spike replace them. The calculator inputs are in [ADR 0014](adr/0014-poc-pricing-calculator-scenario.md), still Proposed.
 
 **Commercial direction (Accepted):** free import bridge + matcher + capped no-web `gpt-6-luna`. The user selects merchants to spend either the Luna balance or web-search credits. Web search also calls `gpt-6-luna`, with `web_search` enabled. Rule/fuzzy match included. Frozen v1 figures: Luna starting balance **200**, standing refill **50**, batch **10–50**, one-time web-search credits **10**. Paid € and later credit price remain **Proposed** until the v1.1 freeze ([ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)). Stripe in v1.1.

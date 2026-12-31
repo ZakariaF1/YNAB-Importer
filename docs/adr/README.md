@@ -42,6 +42,7 @@ Do **not** mark TBD quantities as Accepted. Record the decision *direction* as A
 | [0011](0011-ing-personal-xlsx-adapter.md) | v1 accepts the ING personal spreadsheet only | Accepted |
 | [0012](0012-evaluation-miss-list-no-platform.md) | Evaluation is a Postgres miss list, not a platform | Accepted |
 | [0013](0013-entra-external-id-and-ynab-oauth.md) | Entra External ID sign-in and separate YNAB OAuth | Accepted |
+| [0014](0014-poc-pricing-calculator-scenario.md) | Proof-of-concept pricing calculator scenario | Proposed |
 
 ## How to add one
 

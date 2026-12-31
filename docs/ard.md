@@ -14,7 +14,7 @@ Public web app: **upload a bank statement → match/suggest payees against the u
 
 The free product is the Romanian-bank bridge YNAB does not provide. Users may start with zero learned memo→payee rules, map leftovers, and teach the matcher.
 
-- Expandable **statement adapters** (thin prod MVP: first format ING personal export).
+- Expandable **statement adapters** (thin prod MVP: first format ING personal `.xlsx`). Auto-detect that file. An unsupported file gets a clear error ([ADR 0011](adr/0011-ing-personal-xlsx-adapter.md)).
 - **AI-103 evidence path:** Azure AI Foundry **gpt-6-luna** + Microsoft Agent Framework. Both AI actions call `gpt-6-luna`. No-web suggest has **no web tool**, a starting Luna balance of **200 unique unmatched merchants**, and a standing refill of **50**. One no-web Luna request uses a saved batch size, default **10**, range **10–50**. The user can spend that balance by selecting merchants, or by an automatic toggle that is **off by default** and warns when enabled. The user may instead select merchants and spend a **one-time 10** web-search credits, which call the same model with `web_search`. Human confirmation and telemetry on both ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
 - **Logical multi-tenant** SaaS (shared app/DB; per-user isolation).
 - **Azure-only** .NET hosting.
@@ -30,20 +30,22 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 - Foundry file-search RAG, lista-firme / listafirme scrape, scheduled or email-delivered merchant research ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md))
 - Creating new YNAB payees via AI
 - Azure Language PII detection, Language MCP, named entity recognition, speech, Voice Live, and Azure Translator ([ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md))
+- CSV, PDF, legacy `.xls`, and ING business until a real sample of that dialect is inspected ([ADR 0011](adr/0011-ing-personal-xlsx-adapter.md))
+- An evaluation platform. v1 keeps a Postgres miss list and a practice file ([ADR 0012](adr/0012-evaluation-miss-list-no-platform.md))
 
 ## Proposed Approach
 
 **Statement-in, YNAB-out.** Treat AI as a bounded enrichment assistant, not the pipeline. Free is not “upload → parse → commit” with no review: unmatched rows still need a payee before they land in YNAB.
 
-1. User signs in and connects YNAB via OAuth; selects personal budget + account.
-2. User uploads a supported statement file to object storage (short TTL, encrypted at rest).
-3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules.
+1. User signs in with Entra External ID and connects YNAB via OAuth; selects personal budget + account ([ADR 0013](adr/0013-entra-external-id-and-ynab-oauth.md)).
+2. User uploads a supported statement file to object storage (short TTL, encrypted at rest). v1 accepts the ING personal `.xlsx` only.
+3. Deterministic parse → canonical transaction drafts; exact/fuzzy match to saved YNAB payees and learned rules. Find the table by the header labels. Skip preamble identity rows. Ignore `Balanta` for the amount. Keep the original memo. Card purchase and correction take the merchant string from the merchant-location field. Online payment fields are clues, not a finished shop. Transfers, credits, fund transfers, and cash do not invent a shop ([ADR 0011](adr/0011-ing-personal-xlsx-adapter.md)).
 4. Unknowns → user selects unmatched merchants and chooses no-web Luna or web search, or turns on the default-off automatic Luna toggle after the warning. The review row keeps the original memo so the user can map a transfer between their own accounts, or a transaction from a family member. Content Safety runs on that memo. If it is allowed, the API strips identifiers from the outbound Luna payload. No-web Luna is a capped Foundry **gpt-6-luna** suggest via Microsoft Agent Framework, grounded on the payee list, **no web tool**. One Luna request respects the saved batch size. User may also map leftovers by hand. Each suggested row offers Approve, Edit, or One-off. Confidence `high` prefills the payee dropdown; `medium`, `low`, or no usable suggestion leaves it empty and required. **No auto-commit to YNAB** without UI confirm ([ADR 0005](adr/0005-ai-payee-suggest-human-confirm-caps.md), [ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)).
 5. **Web search (v1):** the user selects unmatched merchants and may choose an in-app Foundry web-search report instead of no-web Luna, then reviews payees on preview rows. The outbound query is the merchant text after the identifier strip, not the full memo. Web search is never auto-run. Until Stripe in v1.1, each allowlisted user has a one-time 10 web-search credits ([ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md), [ADR 0009](adr/0009-v1-deterministic-redaction-not-language-pii.md)).
-6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
-7. Per-user learned merchant-string→payee rules only after Approve; Luna starting balance **200**; standing refill **50**; batch **10–50**; one-time **10** web-search credits. One-off does not save the rule.
+6. Idempotent import. Dedupe key: `date|amount|account_id|normalized_memo`. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
+7. Per-user learned merchant-string→payee rules after Approve, including after Edit; Luna starting balance **200**; standing refill **50**; batch **10–50**; one-time **10** web-search credits. One-off does not save the rule.
 
-Stack and hosting: **.NET + Microsoft Agent Framework in the ASP.NET API + Azure AI Foundry gpt-6-luna**, Azure-only. Foundry hosts the model. The API owns agent instructions and tools. The first deploy is Container Apps consumption, scaled to zero ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0010](adr/0010-poc-container-apps-and-cogs.md)).
+Stack and hosting: **Angular + .NET + Microsoft Agent Framework in the ASP.NET API + Azure AI Foundry gpt-6-luna**, Azure-only. Foundry hosts the model. The API owns agent instructions and tools. The first deploy is Container Apps consumption, scaled to zero ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0010](adr/0010-poc-container-apps-and-cogs.md), [ADR 0013](adr/0013-entra-external-id-and-ynab-oauth.md)).
 
 ### Diagrams
 
@@ -69,14 +71,15 @@ Sources: [diagrams README](diagrams/README.md).
 
 | Component | Role |
 | --- | --- |
-| **Web UI** | Upload, preview/review table with the original bank memo, merchant multi-select, Luna searches, Web searches, saved Luna batch size, default-off automatic Luna toggle with an enable warning, editable merchant string and payee, high-confidence prefill, Approve / Edit / One-off, merchant web-search report, dry-run vs commit, job history. Thin presentation. |
+| **Web UI** | Angular. Upload, preview/review table with the original bank memo, merchant multi-select, Luna searches, Web searches, saved Luna batch size, default-off automatic Luna toggle with an enable warning, editable merchant string and payee, high-confidence prefill, Approve / Edit / One-off, merchant web-search report, dry-run vs commit, job history. Thin presentation. |
 | **API / application host** | Auth sessions, YNAB OAuth client, import jobs, Luna and web-search quotas, orchestration. Runs the Agent Framework payee agent: instructions and tools live in this code. Composition root for ports/adapters. |
-| **Ingestion / parse workers** | Validate uploads; safe parse of XLS/CSV into `TransactionDraft`; no AI. |
+| **Ingestion / parse workers** | Auto-detect the ING personal `.xlsx`. Reject any other file with a clear error. Find the header by labels, skip preamble identity rows, and parse date, debit or credit, and the original memo into `TransactionDraft`. No AI. |
 | **Enrichment (rules + Agent Framework)** | Rule/fuzzy match first; no-web Luna suggest for selected or automatically suggested leftovers, within the Luna balance and batch size; user-chosen web-search report against the separate credit meter; tools (`SearchPayees`, `ProposeKeyword`, apply-after-confirm). Before Foundry, the API strips identifiers from outbound Luna payloads and sends web search a merchant query, not the full memo. |
 | **Import service** | Idempotent YNAB writes, flags, dry-run vs commit, job status. |
-| **Learning store** | Per-user payee rules after confirm (`learned` / `manual`). First import may start at zero rules. |
-| **Postgres (shared)** | Users, connections, jobs, drafts, rules, and the Luna / web-search meter tables that enforce quotas — keyed by `user_id` / `tenant_id`. |
-| **Object storage** | Statement blobs; short retention. |
+| **Learning store** | Per-user payee rules after Approve or Edit (`learned` / `manual`). One-off does not save the rule. First import may start at zero rules. |
+| **Evaluation miss list** | Tenant-scoped Postgres rows for the operator to read: merchant string, suggested payee, chosen payee, and Approve / Edit / One-off. No full memo. Kept 90 days. Not an evaluation platform ([ADR 0012](adr/0012-evaluation-miss-list-no-platform.md)). |
+| **Postgres (shared)** | Users, connections, jobs, drafts, rules, miss-list rows, and the Luna / web-search meter tables that enforce quotas — keyed by `user_id` / `tenant_id`. |
+| **Object storage** | Statement blobs; deleted on success, otherwise within 7 days. |
 | **Key Vault** | Secrets and encrypted YNAB token material. |
 | **Azure AI Foundry** | Hosts the `gpt-6-luna` deployment. Web-search calls enable Foundry `web_search` (Web IQ) on that same model. Does not host the production agent loop. |
 | **YNAB API** | User-authorized budget/account/payee/transaction operations. |
@@ -92,11 +95,11 @@ Bounded contexts (logical): Identity & connections · Ingestion · Enrichment ·
 | --- | --- |
 | Compute | Container Apps consumption, min replicas 0, max replicas 1, 0.5 vCPU / 1 GiB, default 5-minute idle close. Image on GitHub Container Registry |
 | Health | Container Apps startup and liveness on `/health/live`; readiness on `/health/ready` (Postgres, blob, Key Vault unwrap). No outside keep-alive ping. Foundry, YNAB, and Content Safety stay degraded only |
-| Data | Shared PostgreSQL Flexible Server B1ms, 32 GiB, HA off, left running |
+| Data | Shared PostgreSQL Flexible Server B1ms, 32 GiB, HA off, left running. Row drafts deleted about 7 days after a successful import. Job summaries stay |
 | Files | Azure Blob; statement files deleted on success, otherwise within 7 days |
 | Secrets | Key Vault |
 | AI | Deploy Foundry `gpt-6-luna` (paid beyond trial credits). Agent instructions and tools run in the ASP.NET API. Separate meters: carried no-web Luna balance, and web-search credits. |
-| Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription; resource-group budget alert $25 for the proof of concept, plus the Foundry budget alert |
+| Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription. Tag each resource with the app name. The Azure bill shows the app cost and cannot name the importer user. Resource-group budget alert $25 for the proof of concept, plus the Foundry budget alert |
 | Billing product | Allowlist/waitlist in v1; Stripe Checkout + portal in v1.1 |
 
 Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap deploy. See [ADR 0003](adr/0003-azure-only-hosting.md) and [ADR 0010](adr/0010-poc-container-apps-and-cogs.md).
@@ -121,13 +124,13 @@ High-level happy path:
 
 1. **Auth** — user signs in → session.
 2. **Connect YNAB** — OAuth → store encrypted tokens → select budget + account.
-3. **Upload** — `POST` statement → virus/size checks → blob + `import_job`.
-4. **Parse** — worker produces `transaction_drafts`.
+3. **Upload** — `POST` statement → virus/size checks → auto-detect the ING personal `.xlsx` or reject the file → blob + `import_job`.
+4. **Parse** — worker produces `transaction_drafts` with the original memo. No AI parse.
 5. **Match** — exact/fuzzy against YNAB payees + saved rules (no AI quota).
 6. **Suggest** — preview unmatched merchants. User selects merchants and chooses Luna searches or Web searches, or enables the default-off automatic Luna toggle after the warning. The review row still shows the original memo. Content Safety runs on that memo. If it is allowed, the API strips IBANs, account-number-like identifiers, emails, phones, and Romania personal numeric codes from the outbound Luna payload. Both actions call `gpt-6-luna`. One no-web Luna request respects the saved batch size and counts **1** per unique merchant against the starting balance of 200 and later standing refill of 50 → UI review. Confidence `high` prefills the payee; lower confidence leaves it empty. User may map by hand.
 7. **Web search** — user-selected unmatched merchants → Content Safety on the original memo → merchant query with identifiers stripped and merchant text kept → Foundry `gpt-6-luna` + `web_search` → in-app report → review on rows. The full memo is not the search query. Counts against the one-time web-search credits. Never auto-run.
 8. **Confirm** — Approve saves the merchant string and payee; Edit then approve saves the edited payee; One-off uses the payee on this import only. A row with no payee is not written to YNAB.
-9. **Import** — dry-run summary → commit to YNAB (idempotent) → job complete; delete/TTL blob.
+9. **Import** — dry-run summary → commit to YNAB, skipping duplicates of `date|amount|account_id|normalized_memo` → job complete; delete/TTL blob. Delete row drafts about 7 days after success and keep the job summary.
 
 Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.svg) · [merchant web search](diagrams/sequence-merchant-web-search.svg).
 
@@ -161,7 +164,7 @@ Sequence diagrams: [import preview and confirm](diagrams/sequence-import-review.
 
 ### Top risks for this surface
 
-- Malicious XLS (DoS / unsafe parse) — size/row caps; safe parsers; isolate parse worker.
+- Malicious spreadsheet (DoS / unsafe parse) — size/row caps; safe parsers; isolate parse worker.
 - Prompt injection via memo — treat memos as untrusted; plugin allowlists; model cannot choose arbitrary HTTP.
 - Token theft — encrypt, short sessions, disconnect audit.
 - Cost abuse — Luna starting balance of 200, standing refill of 50, batch size 10–50, and one-time 10 web-search credits. Automatic Luna suggest is off by default, warns when enabled, and stops after one batch. Web search is never auto-run.
@@ -193,11 +196,12 @@ Never write statement contents, full memos, YNAB tokens, OAuth codes, raw prompt
 
 Production logging stays structured info. The charter debug flag stays off unless an operator turns it on for a short window. Agent Framework content recording stays off in production, so prompts, tool arguments, and model output stay out of traces.
 
-App Insights retention stays short, matching [ADR 0003](adr/0003-azure-only-hosting.md). `ai_runs` and monthly counters stay long enough for a quota dispute. Exact retention days stay **Proposed**. Account delete removes or anonymizes meters and logs.
+Keep Application Insights traces, Postgres `ai_runs`, and durable quota and security events for **90 days**. Keep miss-list rows for **90 days** ([ADR 0012](adr/0012-evaluation-miss-list-no-platform.md)). Live Luna and web-search balances stay while the account exists. Monthly counters stay for the account life. Account delete removes or anonymizes meters, miss-list rows, and logs.
+
+A full logging ADR still waits for the threat-model detail pass. The retention days above are decided.
 
 Alert on Azure budget, Foundry errors, import failure rate, and a sudden jump in web-search requests.
 
-A full logging ADR waits for the threat-model detail pass.
 
 ### Fitness checks
 
@@ -206,6 +210,7 @@ A full logging ADR waits for the threat-model detail pass.
 - Quotas enforced server-side from those Postgres meters (soft warn ~80%, hard block 100%).
 - Application Insights traces carry the correlation ids above and none of the forbidden log fields. The spike confirms those traces are visible in Foundry Observability.
 - Outbound Luna payloads and web-search queries contain none of the v1 identifier patterns after the deterministic strip. The review row still shows the original memo.
+- Before a change ships, the synthetic ING personal practice file and answer key run. The miss list stays in Postgres and out of Application Insights ([ADR 0012](adr/0012-evaluation-miss-list-no-platform.md)).
 
 ## COGS
 

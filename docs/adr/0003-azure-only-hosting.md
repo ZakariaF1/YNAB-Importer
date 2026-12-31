@@ -11,7 +11,7 @@ Stack choice ([ADR 0002](0002-dotnet-semantic-kernel-azure-ai-foundry.md)) and A
 
 - Host the public app **only on Azure** for v1.
 - Prefer **free/low-cost SKUs** for the first personal/prod-lite deploy. The first-deploy SKU is Container Apps consumption, accepted for now in [ADR 0010](0010-poc-container-apps-and-cogs.md).
-- Operator billing: use the **existing Azure subscription / Foundry credits**; isolate the app in its own **resource group + Foundry project** with budget alerts. Separate subscription only if/when public traffic or team billing needs isolation.
+- Operator billing: use the **existing Azure subscription / Foundry credits**; isolate the app in its own **resource group + Foundry project** with budget alerts. Tag each resource with the app name. Separate subscription only if/when public traffic or team billing needs isolation. The Azure bill is the operator’s app cost. It cannot name the importer user. Per-user usage stays in Postgres ([ADR 0004](0004-logical-multi-tenancy.md), [ADR 0005](0005-ai-payee-suggest-human-confirm-caps.md)).
 - Accept that Azure OpenAI/Foundry is **not** free forever; control spend with quotas, not by leaving Azure.
 
 ## Alternatives

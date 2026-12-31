@@ -1,7 +1,7 @@
 # Architecture Requirements Document — YNAB Statement Importer
 
 **Status:** Target architecture (docs current; no production deploy yet)  
-**Date:** 2026-12-24 (Europe/Bucharest)  
+**Date:** 2026-12-31 (Europe/Bucharest)  
 **Related:** [ADR index](adr/README.md) · [Diagrams](diagrams/) · [Engineering charter](engineering-charter.md)
 
 This ARD describes the **intended** public product architecture. Sections that would describe live production are marked accordingly until the app ships. Application code still waits for explicit `GO TO CODE`; architecture docs are kept current as decisions lock.
@@ -43,7 +43,7 @@ The free product is the Romanian-bank bridge YNAB does not provide. Users may st
 6. Idempotent import. YNAB applies the user’s payee categorization settings for known payees. The importer makes no category assumption. The user is responsible for correct payee rename and category management in the YNAB account.
 7. Per-user learned merchant-string→payee rules only after Approve; Luna starting balance **200**; standing refill **50**; batch **10–50**; one-time **10** web-search credits. One-off does not save the rule.
 
-Stack and hosting: **.NET + Microsoft Agent Framework in the ASP.NET API + Azure AI Foundry gpt-6-luna**, Azure-only. Foundry hosts the model. The API owns agent instructions and tools ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)).
+Stack and hosting: **.NET + Microsoft Agent Framework in the ASP.NET API + Azure AI Foundry gpt-6-luna**, Azure-only. Foundry hosts the model. The API owns agent instructions and tools. The first deploy is Container Apps consumption, scaled to zero ([ADR 0002](adr/0002-dotnet-semantic-kernel-azure-ai-foundry.md), [ADR 0003](adr/0003-azure-only-hosting.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md), [ADR 0010](adr/0010-poc-container-apps-and-cogs.md)).
 
 ### Diagrams
 
@@ -86,19 +86,20 @@ Bounded contexts (logical): Identity & connections · Ingestion · Enrichment ·
 
 ## Deployment
 
-**Target (not yet production):** Azure-only, prefer free/low-cost SKUs for the first hosted instance.
+**Target (not yet production):** Azure-only. First deploy accepted for now in [ADR 0010](adr/0010-poc-container-apps-and-cogs.md).
 
 | Concern | Direction |
 | --- | --- |
-| Compute | App Service Free F1 or Container Apps consumption |
-| Data | Shared Postgres (or interim cheap SKU); pick one — avoid over-buy |
-| Files | Azure Blob (or equivalent object storage) |
+| Compute | Container Apps consumption, min replicas 0, max replicas 1, 0.5 vCPU / 1 GiB, default 5-minute idle close. Image on GitHub Container Registry |
+| Health | Container Apps startup and liveness on `/health/live`; readiness on `/health/ready` (Postgres, blob, Key Vault unwrap). No outside keep-alive ping. Foundry, YNAB, and Content Safety stay degraded only |
+| Data | Shared PostgreSQL Flexible Server B1ms, 32 GiB, HA off, left running |
+| Files | Azure Blob; statement files deleted on success, otherwise within 7 days |
 | Secrets | Key Vault |
 | AI | Deploy Foundry `gpt-6-luna` (paid beyond trial credits). Agent instructions and tools run in the ASP.NET API. Separate meters: carried no-web Luna balance, and web-search credits. |
-| Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription; budget alerts |
+| Isolation | Dedicated resource group + Foundry project on the **existing** operator subscription; resource-group budget alert $25 for the proof of concept, plus the Foundry budget alert |
 | Billing product | Allowlist/waitlist in v1; Stripe Checkout + portal in v1.1 |
 
-Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap deploy. See [ADR 0003](adr/0003-azure-only-hosting.md).
+Custom domain SSL, HA, and multi-region are **out of scope** for the first cheap deploy. See [ADR 0003](adr/0003-azure-only-hosting.md) and [ADR 0010](adr/0010-poc-container-apps-and-cogs.md).
 
 ## Dependencies
 
@@ -208,14 +209,18 @@ A full logging ADR waits for the threat-model detail pass.
 
 ## COGS
 
-Order-of-magnitude for tens of users (see [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md)):
+First-deploy planning estimate, accepted for now 2026-12-31. List prices checked that day; confirm in the Azure calculator. See [ADR 0010](adr/0010-poc-container-apps-and-cogs.md) and [ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md).
 
 | Cost driver | Notes |
 | --- | --- |
-| Azure compute/storage/DB | Prefer F1 / consumption / free-trial SKUs for first deploy |
-| Azure AI Foundry `gpt-6-luna` | **Not** $0 beyond credits — free-tier variable cost; hard suggestion caps |
-| Foundry `web_search` (Web IQ) | Variable cost in v1; credit-metered per unique merchant. Until Stripe, one-time 10 searches per user. Direct Web IQ APIs are not a second v1 path. |
-| Key Vault + App Insights | Small; keep retention low |
+| Container Apps compute | About **$0** at proof-of-concept traffic if minimum replicas stays 0 and the free grant applies |
+| Image registry | GHCR **$0**. ACR Basic would be about **$5/month** |
+| PostgreSQL Flexible Server B1ms, 32 GiB | **$0** if the 12-month free grant remains; otherwise about **$18–19/month** with storage. This is the always-on floor |
+| Blob, Key Vault, App Insights, Entra External ID | Small or free at this volume |
+| Azure AI Foundry `gpt-6-luna` | **Not** $0 beyond credits. Hard suggestion caps. Ten new users spending the starting caps: about **$2–6**. Fifty: about **$8–20** |
+| Foundry `web_search` (Web IQ) | About **$0.007** per search. Until Stripe, one-time 10 searches per user. Direct Web IQ APIs are not a second v1 path. |
 | Stripe fees (v1.1) | Standard SaaS processing |
+
+**Proof-of-concept monthly floor:** about **$0–2** if Azure free grants still apply; about **$18–22** in West Europe if they do not. The same proof of concept on App Service B1 plus paid Postgres is about **$31–35**. Dollar figures stay a planning estimate until the calculator and the Foundry spike replace them.
 
 **Commercial direction (Accepted):** free import bridge + matcher + capped no-web `gpt-6-luna`. The user selects merchants to spend either the Luna balance or web-search credits. Web search also calls `gpt-6-luna`, with `web_search` enabled. Rule/fuzzy match included. Frozen v1 figures: Luna starting balance **200**, standing refill **50**, batch **10–50**, one-time web-search credits **10**. Paid € and later credit price remain **Proposed** until the v1.1 freeze ([ADR 0007](adr/0007-pricing-trial-and-stripe-phasing.md), [ADR 0008](adr/0008-foundry-luna-free-paid-web-search.md)). Stripe in v1.1.
